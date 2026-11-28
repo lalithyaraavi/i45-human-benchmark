@@ -50,3 +50,17 @@ Independent check on the day 3 exposure estimates, which came from not-at-fault 
 - `run_all.py` runs every step in order (~30 s).
 - `tests/test_pipeline.py`: crash count, truck-miles, headline rates, matched < naive, QIE vs measured, miles-to-prove math, solar elevation at a known time, EB between model and observed, severity AUC > 0.7.
 - GitHub Actions runs both on every push.
+
+# Round 2 (2026-11-28): matching the job posting
+
+| Posting asks for | Added |
+|---|---|
+| Identify safety gaps | `src/scenarios.py` + app section 8: crash type x light x surface ranked by serious crashes per truck-mile in that condition. Night rear-ends first on both highways. |
+| Verify against safety targets | `src/target_check.py` + app section 4: exact Poisson check of an AV fleet's record against the matched bar, with miles still needed. |
+| Research on methods, standards, human benchmarks | `RELATED_WORK.md` + app expander: Waabi VSSA, RAND, Waymo benchmark papers, UL 4600, ISO 21448, HSM Empirical Bayes, QIE. |
+| SQL / data mining tools | `sql/*.sql` run with DuckDB (`src/run_sql.py`), checked against pandas in the tests. |
+| Dashboards | Highway switch at the top of the app: every number, chart and the map follow I-45 or I-10. |
+
+- Rear-end, dark, dry: 3.1 serious per 100M truck-miles in that condition (I-45), 2.5 (I-10); 23% and 20% of all serious crashes.
+- Rear-ends midnight to 2 am: 23% serious, vs 7% for all rear-ends.
+- Target checker agrees with the rule of three: 0 events needs 3.0 / rate miles (178M against Waabi's bar).

@@ -2,7 +2,7 @@
 
 Each method in plain English: what it is, a worked example with numbers from this data, and the questions it usually raises.
 
-Contents: [1. Crash rate benchmark](#1-crash-rate-benchmark) · [2. Underreporting](#2-underreporting-correction) · [3. Quasi-induced exposure](#3-quasi-induced-exposure-qie) · [4. Unimpaired benchmark](#4-unimpaired-benchmark) · [5. Naive vs matched](#5-naive-vs-matched-benchmark-the-bias-finding) · [6. Miles to prove](#6-miles-to-prove) · [7. Confidence curves](#7-confidence-curves) · [8. Measured exposure](#8-measured-exposure-check) · [9. Empirical Bayes hotspots](#9-empirical-bayes-hotspots) · [10. Severity model](#10-crash-severity-model) · [11. Sensitivity](#11-sensitivity-analysis) · [12. Second corridor](#12-second-corridor-i-10)
+Contents: [1. Crash rate benchmark](#1-crash-rate-benchmark) · [2. Underreporting](#2-underreporting-correction) · [3. Quasi-induced exposure](#3-quasi-induced-exposure-qie) · [4. Unimpaired benchmark](#4-unimpaired-benchmark) · [5. Naive vs matched](#5-naive-vs-matched-benchmark-the-bias-finding) · [6. Miles to prove](#6-miles-to-prove) · [7. Confidence curves](#7-confidence-curves) · [8. Measured exposure](#8-measured-exposure-check) · [9. Empirical Bayes hotspots](#9-empirical-bayes-hotspots) · [10. Severity model](#10-crash-severity-model) · [11. Sensitivity](#11-sensitivity-analysis) · [12. Second corridor](#12-second-corridor-i-10) · [13. Target checker](#13-target-checker) · [14. What to simulate first](#14-what-to-simulate-first) · [15. SQL](#15-sql-versions)
 
 ---
 
@@ -146,3 +146,35 @@ For all crashes the gain is smaller (error 9.46 vs 9.99) because counts are larg
 - *What didn't replicate?* The night effect is smaller on I-10 (serious crashes 2.1x vs 3.0x more likely per mile at night), so the gap between the fastest and slowest place to build evidence shrinks from 3.6x to 2.7x.
 - *Why I-10 Houston-San Antonio?* It has the same shape as I-45: two big metros joined by well over 100 miles of rural interstate, so the same daylight, rural domain exists on it. It shares Harris County, but almost all of its miles are on different road.
 - *What was hard about it?* Weather. Three airports in the middle of the corridor only file a rain value when it rains, so they can't give a share of hours. Those counties use the nearest airport that reports every hour.
+
+## 13. Target checker
+
+**In plain English.** Miles-to-prove looks forward: how many miles will it take? The target checker looks backward: given the miles a fleet has driven and the crashes it had, does it clear the bar yet? It passes only if the 95% upper bound on the AV's crash rate is below the target, which is the same as a one-sided exact Poisson test at the 5% level.
+
+**Worked example.** Target: Waabi's bar on I-45, matched + unimpaired, 1.68 serious crashes per 100M truck-miles. A fleet with 50M miles and zero serious crashes: upper bound 5.99 per 100M, so **not proven yet** (81% probability it's below the target). It needs 128M more crash-free miles: 3.0 / (1.68 per 100M) = 178M in total. With 1 serious crash, the bar moves to 282M miles (4.74 / 1.68 per 100M).
+
+**Common questions**
+- *Why the upper bound and not the observed rate?* Zero crashes in 50M miles is a rate of zero, but that happens 43% of the time even for a fleet exactly at the target. The bound accounts for luck.
+- *What does "worse than the target" mean?* The 95% lower bound is above the target: the fleet is crashing more than the bar allows, with confidence.
+- *What's missing?* The benchmark is treated as known. A fuller version would carry its uncertainty (section 11) into the test.
+
+## 14. What to simulate first
+
+**In plain English.** A simulator can test anything, so the question is what to test first. Every crash goes into a cell by crash type, light and road surface. Each cell gets a rate: serious crashes per 100M truck-miles driven in that condition. Truck-miles in a condition come from the measured day/night and wet/dry shares. Cells are ranked by that rate.
+
+**Worked example.** Rear-end, dark, dry road on I-45: 96 serious crashes. Truck-miles driven dark and dry: 12,156M x 30.1% dark x 84.9% dry = 3,101M. Rate: 96 / 3,101M = **3.1 per 100M**, the highest of the 20 cells, and 23% of all serious crashes. The top 6 cells ("test first") cover 68% of serious crashes. I-10 gives the same #1.
+
+**Common questions**
+- *Why rate per mile and not just counts?* Counts favour the most common conditions (daylight, dry). A simulator needs to know which situations are dangerous per mile driven in them.
+- *Why shrink the serious share?* A cell with 7 crashes and 1 serious one would show 14%. Shrinking toward the corridor average (beta prior, about 60 crashes' worth) keeps small cells from jumping to the top, the same idea as Empirical Bayes.
+- *What's the assumption?* Light and surface are treated as independent when splitting miles. Rain at night vs day isn't measured separately here.
+
+## 15. SQL versions
+
+**In plain English.** The core numbers (headline rates, county rates, rural vs urban, scenario cells, rear-ends by hour) are also written as SQL in `sql/` and run with DuckDB on the same CSVs. A test checks that SQL and pandas give identical answers.
+
+**Worked example.** `sql/05_night_rear_end_by_hour.sql` shows rear-end crashes between midnight and 2 am are serious 22-25% of the time, against 2-4% between 6 and 9 am.
+
+**Common questions**
+- *Why DuckDB?* It runs SQL directly on CSV files with no database server, so the queries run anywhere the pipeline does.
+- *Why both SQL and pandas?* Two independent implementations catching each other's mistakes, and SQL is what most safety data teams query with.

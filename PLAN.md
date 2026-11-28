@@ -23,6 +23,7 @@
 - [x] **Day 4:** confidence curve, "where to prove it first" (safest to drive vs. fastest to prove), sensitivity chart, Streamlit app with I-45 map and sliders
 - [x] **Upgrades:** Empirical Bayes hotspots with out-of-time validation; measured exposure (sun position, hourly truck profile, NOAA rain); crash severity model with time split and calibration; one-command pipeline, tests and CI; EXPLAINER.md
 - [x] **Generalize:** reran on I-10 Houston-San Antonio; findings hold
+- [x] **Match the posting:** scenario ranking, target checker, related work, SQL, highway switch
 - [ ] **Day 5:** 1-page memo in Waabi's terms, deploy app, portfolio page
 
 ## Tone
