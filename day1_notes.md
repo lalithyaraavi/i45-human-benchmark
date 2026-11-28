@@ -35,7 +35,7 @@ Autonomous Unit Reported / Autonomous Level Engaged (post Mar 2023). Only needed
 - Use RDBD_ID = KG (main lanes, both directions). LG/RG repeat the same traffic per side, so adding them double counts.
 - County codes: 57 Dallas, 71 Ellis, 82 Freestone, 85 Galveston, 102 Harris, 145 Leon, 154 Madison, 170 Montgomery, 175 Navarro, 236 Walker.
 - Saved: data/raw/roadway_i45_mainlanes_by_county_2025.csv
-- Full segment-level pull: run `python3 fetch_roadway_inventory.py` on the Mac (needs internet).
+- Full segment-level pull: `python3 fetch_roadway_inventory.py` (needs internet).
 - Corridor (9 counties, no Galveston): ~3.76M truck-miles per day on main lanes, about 1.37B per year.
 
 ## First rough benchmark (sanity check only, NOT final)

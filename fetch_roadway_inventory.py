@@ -1,6 +1,6 @@
 """Download TxDOT Roadway Inventory segments for I-45 (the denominator: truck miles).
 
-Run from the project folder on your Mac (needs internet):
+Run from the project folder (needs internet):
     python3 fetch_roadway_inventory.py
 
 Writes data/raw/roadway_inventory_i45.csv, one row per roadway segment.
