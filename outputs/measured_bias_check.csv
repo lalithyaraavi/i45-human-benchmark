@@ -1,0 +1,3 @@
+metric,naive,matched_with_QIE_daylight,matched_with_measured_daylight,naive_overstates_by_pct_QIE,naive_overstates_by_pct_measured
+any crash (per M truck-miles),0.8040252575858974,0.3994812575972241,0.36238641827466034,101.26732914127192,121.86958921195266
+serious or fatal (per 100M),3.438536501646257,1.79445869644264,1.6278297101019819,91.61970729462092,111.23441108780577

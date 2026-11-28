@@ -1,0 +1,7 @@
+measure,method,share
+daylight share of truck-miles,measured: sun position x PennDOT interstate truck profile,0.699465444242687
+daylight share of truck-miles,measured: sun position x flat 24-hour profile (sensitivity),0.5072294303791989
+wet-road share of truck-miles,"measured: NOAA hourly rain (this hour or 2 before), truck-weighted",0.15125967431763176
+rain-hour share of truck-miles,measured: NOAA hourly rain (this hour only),0.10092527275670903
+daylight share of truck-miles,"estimated from crashes (QIE, day 3)",0.6566916043225269
+wet-road share of truck-miles,"estimated from crashes (QIE, day 3)",0.1706844001108338
