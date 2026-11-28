@@ -2,7 +2,13 @@
 
 *Matched human crash baselines for autonomous trucking.*
 
+**[Open the live app](https://shadowfleet-av.streamlit.app)** · [Methods explained](EXPLAINER.md) · [Related work](RELATED_WORK.md)
+
+[![ShadowFleet app](docs/screenshot.png)](https://shadowfleet-av.streamlit.app)
+
 ShadowFleet builds the human fleet a driverless truck should be compared to: human truck drivers on the same roads, in the same conditions.
+
+Built by [Lalithya Raavi](https://linkedin.com/in/lalithyaraavi) (Systems Design Engineering, University of Waterloo) for Waabi's Safety Methodologies team. Independent project using public data; not affiliated with or endorsed by Waabi or TxDOT.
 
 **How safe is a human truck driver on I-45 between Dallas and Houston, and what would it take for a driverless truck to show it's safer?**
 
