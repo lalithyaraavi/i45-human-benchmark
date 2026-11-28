@@ -1,0 +1,25 @@
+metric,I-45 Dallas-Houston,I-10 Houston-San Antonio
+"truck-involved crashes, main lanes (2016-2025)",9774.0,11250.0
+truck-miles (billions),12.1563,13.577200000000001
+"naive benchmark, any crash per M",0.8040252575858974,0.8285968063218776
+"naive benchmark, serious/fatal per 100M",3.438536501646257,3.18181173627601
+rural crash rate per M,0.38574078389215044,0.3043600409230719
+urban crash rate per M,1.0682588592954527,1.1502980376736338
+"matched (daylight, rural), serious/fatal per 100M",1.79445869644264,1.7967325840127488
+naive overstates serious/fatal risk by (%),91.61970729462092,77.08877573589066
+  95% interval low (%),52.90460978579005,41.393130473367165
+  95% interval high (%),146.8949127614396,127.62265047203326
+"naive overstates serious/fatal, measured exposure (%)",111.23441108780575,83.9520771699648
+unimpaired drivers: change in serious/fatal rate (%),-6.220095693779904,-5.555555555555558
+"daylight share of truck-miles, measured",0.699465444242687,0.6996581527104311
+"daylight share of truck-miles, QIE",0.6566916043225269,0.6912631309249294
+"wet-road share of truck-miles, measured",0.1512596743176317,0.153017361722545
+"wet-road share of truck-miles, QIE",0.1706844001108338,0.1652574942352035
+night vs day serious/fatal rate (x),3.034626717699949,2.0935067316196325
+"miles to prove 20% safer, serious/fatal, matched + unimpaired (billions)",8.496348309215161,8.496348309215161
+"zero-event miles, matched + unimpaired (millions)",178.0162902737544,176.5400064139239
+"miles to prove, rural daylight (billions)",7.974903403774548,8.02095456951701
+"miles to prove, urban dark (billions)",2.19576266468948,3.013837136447183
+"severity model AUC (logistic, tested on 2023-2025)",0.775706427616407,0.7532706619663141
+EB vs raw: error predicting later serious crashes (EB),1.2264129728291966,1.239393097115164
+EB vs raw: error predicting later serious crashes (raw),1.5420576667813368,1.5088971812056893

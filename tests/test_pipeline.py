@@ -103,3 +103,15 @@ def test_severity_model_beats_base_rate():
     assert m.loc["logistic regression", "roc_auc"] > 0.70
     assert m.loc["logistic regression", "average_precision"] > 2 * m.loc["base rate only", "average_precision"]
     assert m.loc["logistic regression", "brier"] <= m.loc["base rate only", "brier"]
+
+
+# ---------------------------------------------------------------- second corridor
+@pytest.mark.skipif(not os.path.exists(os.path.join(OUT, "i10", "bias_finding.csv")),
+                    reason="run CORRIDOR=i10 python3 run_all.py first")
+def test_findings_hold_on_i10():
+    b = pd.read_csv(os.path.join(OUT, "i10", "bias_finding.csv")).set_index("metric")
+    for key in ["any crash (per M truck-miles)", "serious or fatal (per 100M)"]:
+        assert b.loc[key, "B_ci_high"] < b.loc[key, "A_naive_all_conditions"]
+    m = pd.read_csv(os.path.join(OUT, "i10", "measured_exposure.csv"))
+    day = m[m["measure"].str.startswith("daylight")].set_index("method")["share"]
+    assert abs(day.filter(like="PennDOT").iloc[0] - day.filter(like="QIE").iloc[0]) < 0.06

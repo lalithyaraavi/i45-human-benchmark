@@ -1,0 +1,7 @@
+outcome,method,spearman_vs_later_rate,top15_overlap_with_later_top15,later_crashes_at_flagged_sites,mean_abs_error_predicting_later_counts,n_sites
+crashes,raw rate (early years),0.8645641325360787,9,1061,15.085320763906662,117
+crashes,SPF prediction only,0.7231951685096545,3,1219,27.412298810876482,117
+crashes,Empirical Bayes (early years),0.8700864691513435,8,1050,14.523614389281773,117
+ka,raw rate (early years),0.17714874074240017,6,26,1.5088971812056893,117
+ka,SPF prediction only,-0.0029064458509097378,4,33,1.2731020803699336,117
+ka,Empirical Bayes (early years),0.11588064603504668,5,33,1.2393930971151639,117

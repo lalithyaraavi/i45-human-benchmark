@@ -1,0 +1,22 @@
+feature,odds_ratio
+collision_other,2.02918411353828
+collision_rear end,1.9122463551639524
+collision_single vehicle,1.8203312267680387
+time_of_day_night 0-5,1.6571927003772757
+weather_other adverse,1.4887395584445602
+per 1 SD of speed_limit,1.415531200350145
+light_dawn/dusk,1.372450602211477
+work_zone_work zone,1.3207963115601924
+time_of_day_late 20-23,1.2756178129188944
+surface_unknown,1.0965474461178168
+weekend_weekend,1.0679839414617198
+time_of_day_morning 6-9,1.0313045265793894
+time_of_day_midday 10-15,0.8350568540499453
+weather_rain,0.8134688635753752
+per 1 SD of lanes,0.8110967179718588
+light_unknown,0.7801321640629041
+area_urban,0.7672557306633031
+light_daylight,0.7027742275869207
+surface_wet/other,0.6735034778049542
+weather_unknown,0.6154757564472769
+collision_sideswipe,0.45677922927653614
