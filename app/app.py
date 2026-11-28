@@ -1,0 +1,269 @@
+"""I-45 Human Benchmark app.
+
+Run locally from the repo root:
+    python3 -m streamlit run app/app.py
+"""
+
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import plotly.graph_objects as go
+import streamlit as st
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "outputs"
+sys.path.insert(0, str(ROOT / "src"))
+from day4_proof import miles_to_prove, prob_safer, zero_event_miles  # noqa: E402
+
+# palette (reference categorical slots 1-2, text inks, recessive grid)
+BLUE, ORANGE = "#257de0", "#f47230"
+INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
+SEQ = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
+
+st.set_page_config(page_title="I-45 Human Benchmark", layout="wide")
+st.markdown("""
+<style>
+.block-container {max-width: 1100px; padding-top: 3.5rem;}
+.hero {font-size: 2.4rem; font-weight: 650; color: #191919; line-height: 1.1;}
+.hero-sub {color: #666666; font-size: 0.95rem;}
+.kicker {color: #666666; text-transform: uppercase; letter-spacing: .06em; font-size: .78rem;}
+</style>
+""", unsafe_allow_html=True)
+
+
+@st.cache_data
+def load():
+    d = {n: pd.read_csv(OUT / f"{n}.csv") for n in
+         ["bias_finding", "segments", "where_to_prove", "sensitivity", "benchmark_severity",
+          "benchmark_unimpaired", "public_miles_check", "condition_rates"]}
+    return d
+
+
+D = load()
+bias = D["bias_finding"].set_index("metric")
+A_KEY, S_KEY = "any crash (per M truck-miles)", "serious or fatal (per 100M)"
+BENCH = {
+    "any crash": {"unit": 1e6, "label": "per million truck-miles",
+                  "naive": bias.loc[A_KEY, "A_naive_all_conditions"],
+                  "matched": bias.loc[A_KEY, "B_matched_daylight_rural"],
+                  "matched + unimpaired": bias.loc[A_KEY, "B_matched_and_unimpaired"]},
+    "serious or fatal": {"unit": 1e8, "label": "per 100 million truck-miles",
+                         "naive": bias.loc[S_KEY, "A_naive_all_conditions"],
+                         "matched": bias.loc[S_KEY, "B_matched_daylight_rural"],
+                         "matched + unimpaired": bias.loc[S_KEY, "B_matched_and_unimpaired"]},
+}
+BENCH_NAMES = {"naive": "All human truck driving on the corridor",
+               "matched": "Humans in the same conditions (daylight, rural)",
+               "matched + unimpaired": "Same conditions, unimpaired truck drivers only"}
+
+
+def fmt_miles(m):
+    if not np.isfinite(m):
+        return "more than 10 trillion"
+    for div, s in [(1e9, " billion"), (1e6, " million"), (1e3, ",000")]:
+        if m >= div:
+            v = m / div
+            return (f"{v:,.1f}{s}" if s != ",000" else f"{v:,.0f}{s}")
+    return f"{m:,.0f}"
+
+
+def style(fig, h=360):
+    fig.update_layout(height=h, margin=dict(l=10, r=10, t=10, b=10), plot_bgcolor="white",
+                      paper_bgcolor="white", font=dict(color=INK, size=13),
+                      legend=dict(orientation="h", y=1.08, x=0, font=dict(color=INK2)),
+                      hoverlabel=dict(bgcolor="white", font_color=INK))
+    fig.update_xaxes(gridcolor=GRID, linecolor=GRID, tickfont=dict(color=INK2), zeroline=False)
+    fig.update_yaxes(gridcolor=GRID, linecolor=GRID, tickfont=dict(color=INK2), zeroline=False)
+    return fig
+
+
+# ---------------------------------------------------------------- header
+st.markdown('<div class="kicker">I-45, Dallas to Houston · 2016-2025 · 12.2 billion truck-miles · 9,774 crashes</div>',
+            unsafe_allow_html=True)
+st.title("How safe is a human truck driver on I-45?")
+st.write("And what would it take for a driverless truck to show it's safer? Built from public Texas crash "
+         "records (TxDOT CRIS) and TxDOT road traffic counts.")
+
+outcome = st.radio("Outcome", ["serious or fatal", "any crash"], horizontal=True,
+                   help="Serious or fatal = KABCO K or A. Any crash = every police-reported crash with a commercial vehicle involved.")
+B = BENCH[outcome]
+
+c1, c2, c3 = st.columns(3)
+for col, key in zip([c1, c2, c3], ["naive", "matched", "matched + unimpaired"]):
+    col.markdown(f'<div class="hero">{B[key]:.2f}</div><div class="hero-sub">{outcome} {B["label"]}<br>'
+                 f'<b>{BENCH_NAMES[key]}</b></div>', unsafe_allow_html=True)
+
+# ---------------------------------------------------------------- the trap
+st.header("1. The benchmark you pick changes the answer")
+gap = bias.loc[S_KEY if outcome == "serious or fatal" else A_KEY]
+st.write(
+    f"A first driverless deployment usually runs in easy conditions. Comparing it to **all** human driving "
+    f"overstates human {outcome} risk by about **{gap['naive_overstates_human_risk_by_pct']:.0f}%** "
+    f"(95% interval {gap['gap_ci_low_pct']:.0f}-{gap['gap_ci_high_pct']:.0f}%). "
+    f"Waabi's stated bar, *\"at least as safe as a licensed and unimpaired human driver\"* in the same "
+    f"operating domain, is the right-most bar.")
+fig = go.Figure()
+keys = ["naive", "matched", "matched + unimpaired"]
+fig.add_bar(x=[BENCH_NAMES[k] for k in keys], y=[B[k] for k in keys],
+            marker_color=[BLUE, ORANGE, ORANGE], marker_line_width=0, width=0.5,
+            text=[f"{B[k]:.2f}" for k in keys], textposition="outside", textfont=dict(color=INK),
+            hovertemplate="%{x}<br>%{y:.2f} " + B["label"] + "<extra></extra>")
+fig.update_yaxes(title=f"{outcome} {B['label']}", title_font=dict(color=INK2))
+st.plotly_chart(style(fig, 330), width="stretch")
+st.caption("Matched benchmark: crashes on rural road segments ÷ truck-miles on those segments, times the daylight share "
+           "of rural crash risk. Unimpaired: crashes where the truck driver was impaired (alcohol, drugs, fatigue, "
+           "medication, illness) removed.")
+
+# ---------------------------------------------------------------- map
+st.header("2. Where the crashes happen")
+seg = D["segments"].dropna(subset=["lat", "lon"]).copy()
+mcol = "ka_rate_per_100M" if outcome == "serious or fatal" else "rate_per_M"
+seg = seg[seg["truck_miles_m"] > 5]
+fig = go.Figure(go.Scattermap(
+    lat=seg["lat"], lon=seg["lon"], mode="markers",
+    marker=dict(size=np.clip(np.sqrt(seg["truck_miles_m"]) * 1.6, 8, 22), color=seg[mcol],
+                colorscale=[[i / (len(SEQ) - 1), c] for i, c in enumerate(SEQ)],
+                colorbar=dict(title=dict(text=B["label"].replace(" truck-miles", ""), side="right"), thickness=10)),
+    customdata=np.stack([seg["county"], seg["c_sec"], seg["bmp"].round(1), seg["emp"].round(1),
+                         seg["crashes"].astype(int), seg["ka"].astype(int), seg["truck_miles_m"].round(0),
+                         seg[mcol].round(2), seg["area"]], axis=1),
+    hovertemplate="<b>%{customdata[0]} County</b> · section %{customdata[1]}, mile %{customdata[2]}-%{customdata[3]}<br>"
+                  "%{customdata[8]}<br>%{customdata[4]} crashes, %{customdata[5]} serious/fatal<br>"
+                  "%{customdata[6]}M truck-miles<br><b>%{customdata[7]}</b> " + B["label"] + "<extra></extra>"))
+fig.update_layout(map=dict(style="carto-positron", center=dict(lat=31.4, lon=-96.1), zoom=5.6),
+                  height=520, margin=dict(l=0, r=0, t=0, b=0))
+st.plotly_chart(fig, width="stretch")
+st.caption("Each dot is a ~2-mile stretch of I-45 main lanes (dot size = truck-miles). Urban stretches in Dallas and "
+           "Houston crash about 3x as often per truck-mile as rural ones, but rural crashes are more often serious.")
+
+# ---------------------------------------------------------------- proving it
+st.header("3. How many driverless miles to prove it?")
+l, r = st.columns([1, 2])
+with l:
+    bench_key = st.selectbox("Compare against", keys, index=2, format_func=lambda k: BENCH_NAMES[k])
+    better = st.slider("How much safer the AV truly is", 5, 60, 20, step=5, format="%d%%") / 100
+    fleet = st.slider("Driverless trucks", 10, 2000, 100, step=10)
+    per_truck = st.slider("Miles per truck per year", 50_000, 200_000, 100_000, step=10_000, format="%d")
+rate = B[bench_key] / B["unit"]
+m_needed = miles_to_prove(rate, better)
+zero_m = zero_event_miles(rate)
+per_year = fleet * per_truck
+with r:
+    st.markdown(f'<div class="hero">{fmt_miles(m_needed)} miles</div>'
+                f'<div class="hero-sub">to show the AV is {better:.0%} safer than this benchmark on {outcome} '
+                f'(80% chance, one-sided 5% test)</div>', unsafe_allow_html=True)
+    yrs = m_needed / per_year
+    st.markdown(f'<div class="hero" style="margin-top:1rem">{yrs:,.1f} years</div>'
+                f'<div class="hero-sub">for {fleet:,} trucks driving {per_truck:,} miles a year '
+                f'({fmt_miles(per_year)} miles a year)</div>', unsafe_allow_html=True)
+    st.write(f"Even with **zero** {outcome} events, the fleet needs **{fmt_miles(zero_m)} miles** before "
+             f"\"no safer than humans\" can be ruled out ({zero_m / per_year:,.1f} years at this pace).")
+
+st.subheader("False confidence from the wrong benchmark")
+truth = st.radio("Suppose the AV is truly…", ["as safe as matched humans", "20% safer than matched humans"],
+                 horizontal=True)
+av_rate = BENCH[outcome]["matched"] / B["unit"] * (1.0 if truth.startswith("as") else 0.8)
+miles = np.geomspace(1e4, 1e10, 241)
+fig = go.Figure()
+for k, colr, name in [("naive", BLUE, "Judged against all human driving"),
+                      ("matched", ORANGE, "Judged against matched humans")]:
+    fig.add_scatter(x=miles, y=prob_safer(av_rate, BENCH[outcome][k] / B["unit"], miles), mode="lines",
+                    line=dict(color=colr, width=2), name=name,
+                    hovertemplate="%{x:,.0f} miles<br>%{y:.0%} confident the AV is safer<extra>" + name + "</extra>")
+fig.add_hline(y=0.95, line=dict(color=INK2, width=1, dash="dot"),
+              annotation_text="95% confident", annotation_font_color=INK2, annotation_position="top left")
+fig.update_xaxes(type="log", title="driverless miles", title_font=dict(color=INK2))
+fig.update_yaxes(range=[0, 1.02], tickformat=".0%", title="confidence AV is safer", title_font=dict(color=INK2))
+fig.update_layout(hovermode="x unified")
+st.plotly_chart(style(fig, 380), width="stretch")
+st.caption("Bayesian: AV rate ~ Gamma(0.5 + events, miles), with events at their expected count. An AV that is only "
+           "as safe as the humans it replaces looks almost certainly safer if it is compared to all human driving.")
+
+# ---------------------------------------------------------------- where first
+st.header("4. Safest to drive ≠ fastest to prove")
+w = D["where_to_prove"]
+w = w[w["outcome"] == outcome].copy()
+w["cell"] = w["area"].str.capitalize() + ", " + w["light"]
+w = w.sort_values("miles_to_prove_20pct")
+fig = go.Figure(go.Bar(
+    y=w["cell"], x=w["miles_to_prove_20pct"] / 1e6, orientation="h", marker_color=BLUE, marker_line_width=0,
+    width=0.5, text=[fmt_miles(v) for v in w["miles_to_prove_20pct"]], textposition="outside",
+    textfont=dict(color=INK), customdata=np.stack([w["human_rate"].round(2), w["share_of_truck_miles"]], axis=1),
+    hovertemplate="%{y}<br>human rate %{customdata[0]} " + B["label"] +
+                  "<br>%{customdata[1]:.0%} of truck-miles<br>%{x:,.0f}M miles to prove 20% safer<extra></extra>"))
+fig.update_xaxes(title="million miles to prove 20% safer", title_font=dict(color=INK2),
+                 range=[0, w["miles_to_prove_20pct"].max() / 1e6 * 1.18])
+fig.update_yaxes(autorange="reversed")
+st.plotly_chart(style(fig, 280), width="stretch")
+fastest, slowest = w.iloc[0], w.iloc[-1]
+st.write(f"Where humans crash more, an improvement shows up in fewer miles. Proving a 20% improvement on {outcome} "
+         f"takes **{fmt_miles(fastest['miles_to_prove_20pct'])}** miles in **{fastest['cell'].lower()}** driving vs "
+         f"**{fmt_miles(slowest['miles_to_prove_20pct'])}** in **{slowest['cell'].lower()}**: "
+         f"{slowest['miles_to_prove_20pct'] / fastest['miles_to_prove_20pct']:.1f}x. The easiest conditions to "
+         f"operate in are the slowest place to build statistical evidence.")
+
+# ---------------------------------------------------------------- public numbers
+st.header("5. What early operating miles can and can't show")
+p = D["public_miles_check"]
+pm = p[(p["benchmark"] == "matched + unimpaired") & (p["outcome"] == outcome)].iloc[0]
+st.write(
+    f"Waabi has publicly reported *nearly 200 trips in 2026 with zero safety incidents* for one retail customer. "
+    f"At roughly 240 miles a trip that is about **48,000 miles** (an estimate, not a Waabi figure). Over 48,000 "
+    f"miles of matched human driving, you'd expect **{pm['expected_human_events_in_those_miles']:.3f}** {outcome} "
+    f"events, so a human fleet would *also* have zero **{pm['prob_humans_also_have_zero']:.1%}** of the time. "
+    f"That's **{pm['share_of_needed_miles_done']:.2%}** of the zero-event miles needed for a statistical claim.")
+st.write("This is exactly why Waabi's approach leans on simulation: real-world miles alone can't carry the safety "
+         "case at this stage. NHTSA's crash-reporting data lists 2 Waabi reports from August 2026 on this corridor; "
+         "in both, the other vehicle was changing position. NHTSA doesn't assign fault, and neither does this analysis.")
+
+# ---------------------------------------------------------------- sensitivity
+st.header("6. How much the matched benchmark depends on assumptions")
+s = D["sensitivity"]
+s = s[s["outcome"] == outcome].copy()
+s["span"] = s["high"] - s["low"]
+s = s.sort_values("span")
+base = s["base"].iloc[0]
+fig = go.Figure()
+fig.add_bar(y=s["assumption"], x=s["high"] - base, base=base, orientation="h", marker_color=ORANGE,
+            marker_line_width=0, width=0.5, name="higher benchmark",
+            hovertemplate="%{y}<br>up to %{x:.2f} above base<extra></extra>")
+fig.add_bar(y=s["assumption"], x=s["low"] - base, base=base, orientation="h", marker_color=BLUE,
+            marker_line_width=0, width=0.5, name="lower benchmark",
+            hovertemplate="%{y}<br>down to %{x:.2f} from base<extra></extra>")
+fig.add_vline(x=base, line=dict(color=INK2, width=1))
+fig.update_layout(barmode="overlay")
+fig.update_xaxes(title=f"matched benchmark, {outcome} {B['label']}", title_font=dict(color=INK2))
+st.plotly_chart(style(fig, 320), width="stretch")
+st.caption("The headline (matched ≈ half of naive) survives every row. Biggest swing for any crash: correcting for "
+           "unreported crashes. For serious/fatal crashes: the truck share of traffic.")
+
+# ---------------------------------------------------------------- methods
+with st.expander("Methods, data and limitations"):
+    st.markdown("""
+**Data**
+- Crashes: TxDOT Crash Records Information System (CRIS) public query, I-45, 2016-2025, commercial motor vehicle
+  involved. 13,059 crashes; 9,774 on Dallas-Houston main lanes (9 counties, Galveston excluded).
+- Truck-miles: TxDOT Roadway Inventory, main-lane segments (roadbed KG), traffic counts by year (2016-2020 partly
+  imputed) x truck share. 12.2 billion truck-miles.
+- Underreporting factors: NHTSA, Blincoe et al. 2023 (DOT HS 813 403), Table 1-3.
+
+**Methods**
+- Rates with exact Poisson intervals. Location from road segments (~2-mile sites).
+- Day/night and wet/dry exposure from quasi-induced exposure: where not-at-fault trucks were in two-vehicle,
+  one-at-fault crashes (Stamatiadis and Deacon, 1997). Used only within area type.
+- Miles to prove: one-sided exact Poisson test, alpha 0.05, 80% power, benchmark treated as known.
+- Confidence curves: Gamma posterior with a Jeffreys prior.
+
+**Limitations**
+- Truck share held at the current year for all 10 years.
+- "Commercial motor vehicle" includes buses and some light trucks (bus-only crashes: 3%).
+- Underreporting correction uses national, all-vehicle factors (upper bound for trucks).
+- The daylight, rural domain is illustrative, not Waabi's actual operating domain.
+- Police-reported crashes are not the same as Waabi's "critical events", which also include conflicts without a collision.
+
+Code and data: github.com/lalithyaraavi/i45-human-benchmark
+""")
+st.caption("Independent analysis using public data. Not affiliated with Waabi or TxDOT. Any conclusions are my own and "
+           "not those of the State of Texas or TxDOT.")
