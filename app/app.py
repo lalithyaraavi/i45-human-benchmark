@@ -419,6 +419,8 @@ with st.expander("Related work: how this builds on published AV safety research"
   calculation here, with a matched truck benchmark and 80% power.
 - **Waymo's benchmark papers (Scanlon et al., 2024; Kusano et al., 2024)**: human benchmarks from public police
   reports, with underreporting correction. Same steps here, for heavy trucks on a freight corridor, plus measured exposure.
+- **Waymo's freeway benchmarks (Scanlon et al., 2025, preprint)**: crash rates vary a lot by location, and the crash-type
+  mix shifts with severity. Both show up here: a corridor-specific benchmark, and serious crashes analysed on their own.
 - **UL 4600 and ISO 21448**: safety cases and scenario coverage. The benchmark is safety-case evidence; the scenario
   ranking feeds scenario selection.
 - **Highway Safety Manual / Hauer (Empirical Bayes)** and **quasi-induced exposure (Stamatiadis and Deacon, 1997)**.

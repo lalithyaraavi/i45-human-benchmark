@@ -21,6 +21,10 @@ Waymo's method for human crash-rate benchmarks from public police-reported data.
 Compares Waymo's driverless crash rates to human benchmarks over 7.14 million rider-only miles. It frames the results as a directional, continuous confidence-growth indicator, used together with other methods in a safety case.
 - *ShadowFleet:* the target checker (app section 4) does the same kind of comparison for a truck fleet, and the confidence curves show the "confidence growth" idea directly: how the probability of being safer climbs with miles, and how a wrong benchmark makes it climb too fast.
 
+**Scanlon, J. M., McMurry, T. L., Chen, Y.-H., Kusano, K. D., and Victor, T. (2025). From Stoplights to On-Ramps: A Comprehensive Set of Crash Rate Benchmarks for Freeway and Surface Street ADS Evaluation. arXiv:2508.19425 (preprint).**
+Extends Waymo's surface-street benchmarks to freeways using public police-reported crash and mileage data for several US urban areas. Two findings matter here: crash rates vary a lot by place (the any-injury rate in Atlanta is about 3.5x Phoenix's, 2.4 vs 0.7 per million miles), so benchmarks need to be location-specific; and the mix of crash types shifts with severity, so doing well on minor crashes doesn't show performance on serious ones.
+- *ShadowFleet:* agrees on both points from the trucking side. Its benchmark is built for one named corridor (and the I-10 rerun shows how much a second corridor moves it), and it treats serious/fatal crashes separately, with the severity model and scenario ranking showing that rear-end and single-vehicle crashes make up far more of the serious crashes than of all crashes. It covers heavy trucks on rural and urban interstate between metros, where the Waymo benchmarks cover passenger cars in metro areas.
+
 **Blincoe, L. et al. (2023). *The Economic and Societal Impact of Motor Vehicle Crashes, 2019 (Revised).* NHTSA DOT HS 813 403.**
 Source of the underreporting rates (Table 1-3) that both the Waymo papers and ShadowFleet use.
 
@@ -53,5 +57,6 @@ Using not-at-fault drivers in two-vehicle crashes as a sample of who is on the r
 - RAND, Driving to Safety: https://www.rand.org/pubs/research_reports/RR1478.html
 - Scanlon et al., benchmarks: https://arxiv.org/abs/2312.13228
 - Kusano et al., 7.1M miles: https://arxiv.org/abs/2312.12675
+- Scanlon et al., freeway benchmarks: https://arxiv.org/abs/2508.19425
 - UL 4600: https://ul.org/UL4600
 - Highway Safety Manual, Part C (TxDOT summary): https://www.txdot.gov/manuals/des/tsp/chapter-5-safety-analysis-concepts/5-3-aashto-s-highway-safety-manual--hsm-/5-3-4-hsm-part-c---predictive-method.html
