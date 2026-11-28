@@ -1,0 +1,21 @@
+collision,light,surface,crashes,serious,serious_share
+rear end,dark/twilight,dry,750,96.0,0.128
+rear end,daylight,dry,1688,83.0,0.04917061611374408
+single vehicle,dark/twilight,dry,610,77.0,0.12622950819672132
+single vehicle,daylight,dry,715,44.0,0.06153846153846154
+sideswipe,daylight,dry,2841,29.0,0.010207673354452657
+sideswipe,dark/twilight,dry,1022,22.0,0.021526418786692758
+rear end,dark/twilight,wet,139,11.0,0.07913669064748201
+other,dark/twilight,dry,70,11.0,0.15714285714285714
+single vehicle,dark/twilight,wet,257,9.0,0.03501945525291829
+other,daylight,dry,243,8.0,0.03292181069958848
+sideswipe,dark/twilight,wet,243,7.0,0.02880658436213992
+single vehicle,daylight,wet,233,6.0,0.02575107296137339
+sideswipe,daylight,wet,416,4.0,0.009615384615384616
+angle,daylight,dry,177,4.0,0.022598870056497175
+rear end,daylight,wet,220,3.0,0.013636363636363636
+angle,dark/twilight,dry,43,1.0,0.023255813953488372
+other,dark/twilight,wet,12,1.0,0.08333333333333333
+angle,dark/twilight,wet,7,1.0,0.14285714285714285
+angle,daylight,wet,27,0.0,0.0
+other,daylight,wet,18,0.0,0.0
