@@ -20,7 +20,7 @@
 - [x] **Day 1:** CRIS crash pull (13,059 crashes), roadway truck volumes, public sources
 - [x] **Day 2:** clean data, year-specific truck miles (12.16B), benchmark by severity/county/year, underreporting correction
 - [x] **Day 3:** exposure by condition (day/night, wet/dry); unimpaired-driver benchmark; regression (negative binomial on segments); bias finding framed as an A/B test of two benchmark models (naive vs. condition-matched)
-- [ ] **Day 4:** confidence curve, "where to prove it first" (safest to drive vs. fastest to prove), sensitivity chart, Streamlit app with I-45 map and sliders
+- [x] **Day 4:** confidence curve, "where to prove it first" (safest to drive vs. fastest to prove), sensitivity chart, Streamlit app with I-45 map and sliders
 - [ ] **Day 5:** 1-page memo in Waabi's terms, README, deploy app, portfolio page
 
 ## Tone
