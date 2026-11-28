@@ -18,24 +18,57 @@ sys.path.insert(0, str(ROOT / "src"))
 from day4_proof import miles_to_prove, prob_safer, zero_event_miles  # noqa: E402
 from target_check import check as target_check  # noqa: E402
 
-# palette (reference categorical slots 1-2, text inks, recessive grid)
-BLUE, ORANGE = "#257de0", "#f47230"
-INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
-SEQ = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
+# palette: neutral ink + one accent, in the spirit of waabi.ai (warm greys, near-black, hot pink)
+BLUE, ORANGE = "#2b2827", "#ff2c6b"          # names kept from the first version: BLUE = neutral, ORANGE = accent
+INK, INK2, GRID = "#191818", "#6b6663", "#ebe8e4"
+MUTED = "#7a7572"
+SEQ = ["#f9b6c9", "#f590ad", "#f06690", "#e83e74", "#cc2459", "#a01744", "#6e0d2f"]
+FONT = "Inter, 'Helvetica Neue', Arial, sans-serif"
 
 st.set_page_config(page_title="ShadowFleet", layout="wide")
 st.markdown("""
 <style>
-.block-container {max-width: 1100px; padding-top: 3.5rem;}
-.hero {font-size: 2.4rem; font-weight: 650; color: #191919; line-height: 1.1;}
-.hero-sub {color: #666666; font-size: 0.95rem;}
-.kicker {color: #666666; text-transform: uppercase; letter-spacing: .06em; font-size: .78rem;}
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600&display=swap');
+html, body, [class*="css"], .stMarkdown, .stText, p, li, label, input, button {font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;}
+.stApp {background: #e8e6e3;}
+.block-container {max-width: 1120px; padding-top: 3.6rem; padding-bottom: 4rem;}
+h1, h2, h3 {font-family: 'Fraunces', Georgia, serif !important; font-weight: 400 !important; letter-spacing: -0.01em; color: #191818;}
+h2 {font-size: 2.1rem !important; margin-top: .2rem !important;}
+h3 {font-size: 1.35rem !important;}
+.sf-hero {background: #191818; color: #fff; border-radius: 1.2rem; padding: 2.6rem 2.8rem 2.2rem; margin-bottom: 1.2rem;}
+.sf-kicker {color: #ff2c6b; text-transform: uppercase; letter-spacing: .12em; font-size: .78rem; font-weight: 600;}
+.sf-title {font-family: 'Fraunces', Georgia, serif; font-size: 3.1rem; line-height: 1.05; font-weight: 400; margin: .6rem 0 .9rem; color: #fff;}
+.sf-lede {color: rgba(255,255,255,.72); font-size: 1.08rem; max-width: 46rem; line-height: 1.5;}
+.sf-meta {color: rgba(255,255,255,.5); font-size: .82rem; margin-top: 1.4rem; border-top: 1px solid rgba(255,255,255,.14); padding-top: .9rem;}
+.sf-meta b {color: rgba(255,255,255,.85); font-weight: 500;}
+.sf-tile {background: #fff; border-radius: 1.2rem; padding: 1.3rem 1.4rem; min-height: 9.6rem; margin: .4rem 0 .6rem;}
+.sf-tile.accent {background: #ff2c6b; color: #fff;}
+.hero {font-family: 'Fraunces', Georgia, serif; font-size: 2.7rem; font-weight: 400; color: #191818; line-height: 1.05;}
+.sf-tile.accent .hero, .sf-tile.accent .hero-sub, .sf-tile.accent .hero-sub b {color: #fff;}
+.hero-sub {color: #6b6663; font-size: .92rem; margin-top: .35rem; line-height: 1.4;}
+.hero-sub b {color: #191818; font-weight: 600;}
+.sf-num {color: #ff2c6b; font-weight: 600; font-size: .8rem; letter-spacing: .12em; margin-top: 2.6rem;}
+.sf-callout {background: #fff; border-left: 4px solid #ff2c6b; border-radius: .6rem; padding: .9rem 1.1rem; color: #191818; margin: .4rem 0 .8rem;}
+[data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] .sf-card-marker) {background: #fff; border: none; border-radius: 1.2rem;}
+[data-testid="stPlotlyChart"] {background: #fff; border-radius: 1.2rem; padding: .6rem .4rem;}
+[data-testid="stExpander"] details {background: #fff; border-radius: 1.2rem; border: none;}
+[data-testid="stDataFrame"] {background: #fff; border-radius: .8rem;}
+div[data-baseweb="select"] > div, [data-testid="stNumberInput"] input {background: #fff;}
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {color: #5c5856 !important; opacity: 1 !important;}
+a {color: #ff2c6b;}
 </style>
 """, unsafe_allow_html=True)
 
 
+def section(num, title):
+    st.markdown(f'<div class="sf-num">{num:02d}</div>', unsafe_allow_html=True)
+    st.header(title, anchor=False)
+
+
+hero_slot = st.empty()
 HIGHWAYS = {"I-45 Dallas-Houston": ("I-45", OUT), "I-10 Houston-San Antonio": ("I-10", OUT / "i10")}
-hw_name = st.segmented_control("Highway", list(HIGHWAYS), default="I-45 Dallas-Houston",
+ctrl_l, ctrl_r = st.columns([1.3, 1])
+hw_name = ctrl_l.segmented_control("Highway", list(HIGHWAYS), default="I-45 Dallas-Houston",
                                help="Same pipeline on both corridors. I-45 is Waabi's Dallas-Houston lane.") \
     or "I-45 Dallas-Houston"
 HW, OUT_C = HIGHWAYS[hw_name]
@@ -81,8 +114,8 @@ def fmt_miles(m):
 
 
 def style(fig, h=360):
-    fig.update_layout(height=h, margin=dict(l=10, r=10, t=10, b=10), plot_bgcolor="white",
-                      paper_bgcolor="white", font=dict(color=INK, size=13),
+    fig.update_layout(height=h, margin=dict(l=14, r=14, t=14, b=10), plot_bgcolor="white",
+                      paper_bgcolor="white", font=dict(color=INK, size=13, family=FONT),
                       legend=dict(orientation="h", y=1.08, x=0, font=dict(color=INK2)),
                       hoverlabel=dict(bgcolor="white", font_color=INK))
     fig.update_xaxes(gridcolor=GRID, linecolor=GRID, tickfont=dict(color=INK2), zeroline=False)
@@ -91,26 +124,29 @@ def style(fig, h=360):
 
 
 # ---------------------------------------------------------------- header
-st.markdown('<div class="kicker">ShadowFleet · matched human crash baselines for autonomous trucking</div>',
-            unsafe_allow_html=True)
 _sev = D["benchmark_severity"].set_index("group").loc["any crash"]
-st.caption(f"{hw_name} · 2016-2025 · "
-           f"{_sev['truck_miles_millions'] / 1000:.1f} billion truck-miles · {int(_sev['crashes']):,} crashes")
-st.title(f"How safe is a human truck driver on {HW}?")
-st.write("And what would it take for a driverless truck to show it's safer? Built from public Texas crash "
-         "records (TxDOT CRIS) and TxDOT road traffic counts.")
+hero_slot.markdown(f"""
+<div class="sf-hero">
+  <div class="sf-kicker">ShadowFleet · matched human crash baselines for autonomous trucking</div>
+  <div class="sf-title">How safe is a human truck driver on {HW}?</div>
+  <div class="sf-lede">And what would it take for a driverless truck to show it's safer? A human benchmark matched to
+  the conditions an AV drives in, built from public Texas crash records and road traffic counts.</div>
+  <div class="sf-meta"><b>{hw_name}</b> · 2016-2025 · <b>{_sev['truck_miles_millions'] / 1000:.1f} billion</b> truck-miles ·
+  <b>{int(_sev['crashes']):,}</b> crashes · Independent project using public data, not affiliated with Waabi or TxDOT</div>
+</div>""", unsafe_allow_html=True)
 
-outcome = st.radio("Outcome", ["serious or fatal", "any crash"], horizontal=True,
-                   help="Serious or fatal = KABCO K or A. Any crash = every police-reported crash with a commercial vehicle involved.")
+outcome = ctrl_r.radio("Outcome", ["serious or fatal", "any crash"], horizontal=True,
+                       help="Serious or fatal = KABCO K or A. Any crash = every police-reported crash with a commercial vehicle involved.")
 B = BENCH[outcome]
 
 c1, c2, c3 = st.columns(3)
 for col, key in zip([c1, c2, c3], ["naive", "matched", "matched + unimpaired"]):
-    col.markdown(f'<div class="hero">{B[key]:.2f}</div><div class="hero-sub">{outcome} {B["label"]}<br>'
-                 f'<b>{BENCH_NAMES[key]}</b></div>', unsafe_allow_html=True)
+    accent = " accent" if key == "matched + unimpaired" else ""
+    col.markdown(f'<div class="sf-tile{accent}"><div class="hero">{B[key]:.2f}</div><div class="hero-sub">{outcome} '
+                 f'{B["label"]}<br><b>{BENCH_NAMES[key]}</b></div></div>', unsafe_allow_html=True)
 
 # ---------------------------------------------------------------- the trap
-st.header("1. The benchmark you pick changes the answer")
+section(1, "The benchmark you pick changes the answer")
 gap = bias.loc[S_KEY if outcome == "serious or fatal" else A_KEY]
 st.write(
     f"A first driverless deployment usually runs in easy conditions. Comparing it to **all** human driving "
@@ -130,12 +166,13 @@ st.caption("Matched benchmark: crashes on rural road segments ÷ truck-miles on 
            "of rural crash risk. Unimpaired: crashes where the truck driver was impaired (alcohol, drugs, fatigue, "
            "medication, illness) removed.")
 mb = D["measured_bias_check"].set_index("metric").loc[S_KEY if outcome == "serious or fatal" else A_KEY]
-st.info(f"Checked with measured exposure (sun position x hourly truck counts, instead of estimating daylight miles "
+st.markdown(f'<div class="sf-callout">' + f"Checked with measured exposure (sun position x hourly truck counts, instead of estimating daylight miles "
         f"from crash records): the naive benchmark overstates human {outcome} risk by "
-        f"**{mb['naive_overstates_by_pct_measured']:.0f}%**. The headline gets stronger, not weaker.")
+        f"<b>{mb['naive_overstates_by_pct_measured']:.0f}%</b>. The headline gets stronger, not weaker." + "</div>",
+        unsafe_allow_html=True)
 
 # ---------------------------------------------------------------- map
-st.header("2. Where the crashes happen")
+section(2, "Where the crashes happen")
 view = st.radio("Show", ["Empirical Bayes estimate", "raw crash rate"], horizontal=True,
                 help="Empirical Bayes blends each stretch's own history with what's typical for similar roads, "
                      "so a few unlucky years don't make a stretch look dangerous.")
@@ -172,7 +209,7 @@ st.caption(f"Each dot is a ~2-mile stretch of {HW} main lanes (dot size = truck-
            f"cut the average error from {raw_e:.2f} to {eb_e:.2f} crashes per stretch ({(1 - eb_e / raw_e):.0%} lower).")
 
 # ---------------------------------------------------------------- proving it
-st.header("3. How many driverless miles to prove it?")
+section(3, "How many driverless miles to prove it?")
 l, r = st.columns([1, 2])
 with l:
     bench_key = st.selectbox("Compare against", keys, index=2, format_func=lambda k: BENCH_NAMES[k])
@@ -215,7 +252,7 @@ st.caption("Bayesian: AV rate ~ Gamma(0.5 + events, miles), with events at their
            "as safe as the humans it replaces looks almost certainly safer if it is compared to all human driving.")
 
 # ---------------------------------------------------------------- target checker
-st.header("4. Check an AV fleet against the target")
+section(4, "Check an AV fleet against the target")
 st.write("Enter a fleet's driverless miles and crash count. The check uses an exact one-sided Poisson test: it passes "
          "only if the 95% upper bound on the AV's crash rate sits below the target.")
 l, r = st.columns([1, 2])
@@ -246,7 +283,7 @@ with r:
 st.caption("Benchmark treated as known (its own uncertainty is in section 9). Jeffreys prior for the probability.")
 
 # ---------------------------------------------------------------- where first
-st.header("5. Safest to drive ≠ fastest to prove")
+section(5, "Safest to drive ≠ fastest to prove")
 w = D["where_to_prove"]
 w = w[w["outcome"] == outcome].copy()
 w["cell"] = w["area"].str.capitalize() + ", " + w["light"]
@@ -269,7 +306,7 @@ st.write(f"Where humans crash more, an improvement shows up in fewer miles. Prov
          f"operate in are the slowest place to build statistical evidence.")
 
 # ---------------------------------------------------------------- public numbers
-st.header("6. What early operating miles can and can't show")
+section(6, "What early operating miles can and can't show")
 if not IS_I45:
     st.caption("Waabi's reported trips and NHTSA reports are on its Dallas-Houston lane, so the numbers below use I-10 "
                "human rates only as a comparison.")
@@ -286,7 +323,7 @@ st.write("This is exactly why Waabi's approach leans on simulation: real-world m
          "in both, the other vehicle was changing position. NHTSA doesn't assign fault, and neither does this analysis.")
 
 # ---------------------------------------------------------------- severity model
-st.header("7. What makes a truck crash serious?")
+section(7, "What makes a truck crash serious?")
 sm = D["severity_metrics"].set_index("model")
 st.write(f"A logistic regression and a gradient-boosted model, trained on 2016-2022 crashes and tested on 2023-2025. "
          f"Both rank crashes well (AUC **{sm.loc['logistic regression', 'roc_auc']:.2f}** and "
@@ -320,7 +357,7 @@ st.caption("Left: crash type matters most (sideswipes are rarely serious; rear-e
            "are), then time of day. Right: calibration. When the model says 10%, about 10% of those crashes were serious.")
 
 # ---------------------------------------------------------------- scenarios
-st.header("8. What to simulate first")
+section(8, "What to simulate first")
 sc = D["scenario_priorities"].copy()
 top = sc.iloc[0]
 first = sc[sc["tier"] == "test first"]
@@ -331,7 +368,7 @@ st.write(
     f"{top['share_of_all_serious']:.0%} of all serious crashes. The {len(first)} \"test first\" scenarios cover "
     f"{first['share_of_all_serious'].sum():.0%} of serious crashes.")
 sc = sc[sc["serious"] > 0].head(12).iloc[::-1]
-colors = {"test first": ORANGE, "test next": BLUE, "background": "#9dc8f7"}
+colors = {"test first": ORANGE, "test next": BLUE, "background": MUTED}
 fig = go.Figure()
 for tier in ["test first", "test next", "background"]:
     t = sc[sc["tier"] == tier]
@@ -353,7 +390,7 @@ st.caption("Lines show exact 95% intervals; small cells (wet nights) are uncerta
            "independent when splitting truck-miles. A simulation test plan would weight scenarios by this rate.")
 
 # ---------------------------------------------------------------- sensitivity
-st.header("9. How much the matched benchmark depends on assumptions")
+section(9, "How much the matched benchmark depends on assumptions")
 s = D["sensitivity"]
 s = s[s["outcome"] == outcome].copy()
 s["span"] = s["high"] - s["low"]
@@ -383,7 +420,7 @@ st.caption(f"Biggest swing: {_big}. "
 # ---------------------------------------------------------------- second corridor
 cmp_path = OUT / "corridor_comparison.csv"
 if cmp_path.exists():
-    st.header("10. Does it hold on another highway?")
+    section(10, "Does it hold on another highway?")
     cmp = pd.read_csv(cmp_path).set_index("metric")
     rows = {
         "truck-involved crashes (2016-2025)": ("truck-involved crashes, main lanes (2016-2025)", "{:,.0f}"),
