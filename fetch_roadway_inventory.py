@@ -1,9 +1,11 @@
-"""Download TxDOT Roadway Inventory segments for I-45 (the denominator: truck miles).
+"""Download TxDOT Roadway Inventory segments for the corridor highway (the denominator: truck miles).
 
 Run from the project folder (needs internet):
-    python3 fetch_roadway_inventory.py
+    python3 fetch_roadway_inventory.py                 # I-45
+    CORRIDOR=i10 python3 fetch_roadway_inventory.py    # I-10
 
-Writes data/raw/roadway_inventory_i45.csv, one row per roadway segment.
+Writes data/raw/roadway_inventory_<corridor>.csv, one row per roadway segment.
+(The committed I-10 file holds main-lane segments in the corridor counties only.)
 
 Source: TxDOT Roadway Inventory (public), ArcGIS feature service
 https://services.arcgis.com/KTcxiTD9dsQw4r7Z/arcgis/rest/services/TxDOT_Roadway_Inventory/FeatureServer/0
@@ -24,6 +26,7 @@ Key fields
 import csv
 import json
 import os
+import sys
 import time
 import urllib.parse
 import urllib.request
@@ -33,7 +36,8 @@ URL = ("https://services.arcgis.com/KTcxiTD9dsQw4r7Z/arcgis/rest/services/"
 FIELDS = ["OBJECTID", "CO", "RDBD_ID", "C_SEC", "BMP", "EMP", "FRM_DFO", "TO_DFO", "LEN_SEC",
           "RU", "F_SYSTEM", "NUM_LANES", "SPD_MAX", "ADT_YEAR", "ADT_CUR", "TRK_AADT_PCT",
           "PCT_SADT", "PCT_CADT", "AADT_TRUCKS", "DVMT", "DTRKVMT"] + [f"HY_{i}" for i in range(1, 10)]
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "raw", "roadway_inventory_i45.csv")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src"))
+from corridor import HWY, ROADWAY_CSV as OUT  # noqa: E402
 PAGE = 2000
 
 
@@ -47,7 +51,7 @@ def main():
     rows, offset = [], 0
     while True:
         data = get({
-            "where": "HWY='IH0045'",
+            "where": f"HWY='{HWY}'",
             "outFields": ",".join(FIELDS),
             "returnGeometry": "false",
             "orderByFields": "OBJECTID",

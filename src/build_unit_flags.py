@@ -3,7 +3,7 @@
     python3 src/build_unit_flags.py
 
 Input
-  data/raw/cris_i45_units_2016_2025.csv
+  data/raw/cris_<corridor>_units_2016_2025.csv  (corridor from src/corridor.py)
     Same CRIS query as the crash export (2016-2025, IH0045, commercial motor vehicle involved), exported
     from "Create an Attribute List" with these columns: Crash ID, County, Crash Severity, Crash Year,
     Hour of Day, Light Condition, Manner of Collision, Roadway Part, Rural Flag, Surface Condition,
@@ -29,9 +29,7 @@ import re
 
 import pandas as pd
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RAW, CLEAN = os.path.join(ROOT, "data", "raw"), os.path.join(ROOT, "data", "clean")
-CORRIDOR = {"DALLAS", "ELLIS", "NAVARRO", "FREESTONE", "LEON", "MADISON", "WALKER", "MONTGOMERY", "HARRIS"}
+from corridor import CLEAN, UNITS_CSV, COUNTY_NAMES as CORRIDOR
 IMPAIRED = re.compile(r"DRINKING|UNDER INFLUENCE|FATIGUED|ASLEEP|MEDICATION|\bILL\b")
 CF = ["Contributing Factor 1", "Contributing Factor 2", "Contributing Factor 3"]
 PCF = ["Possible Contributing Factor 1", "Possible Contributing Factor 2"]
@@ -64,7 +62,7 @@ def load(path):
 
 
 def main():
-    u = load(os.path.join(RAW, "cris_i45_units_2016_2025.csv"))
+    u = load(UNITS_CSV)
     u = u[u["County"].isin(CORRIDOR) & (u["Roadway Part"].map(code) == "1")]
     crash_info = u.groupby("Crash ID").first()
     mv = u[u["Unit Description"].str.startswith("1 - MOTOR VEHICLE")].copy()

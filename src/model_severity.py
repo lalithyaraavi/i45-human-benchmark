@@ -1,4 +1,4 @@
-"""Crash severity model: given a truck-involved crash on I-45, how likely is it to be serious or fatal?
+"""Crash severity model: given a truck-involved crash on the corridor, how likely is it to be serious or fatal?
 
     python3 src/model_severity.py
 
@@ -28,8 +28,7 @@ from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_s
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CLEAN, OUT = os.path.join(ROOT, "data", "clean"), os.path.join(ROOT, "outputs")
+from corridor import CLEAN, OUT
 CAT = ["light", "weather", "surface", "collision", "area", "time_of_day", "weekend", "work_zone"]
 NUM = ["speed_limit", "lanes"]
 TRAIN_END = 2022

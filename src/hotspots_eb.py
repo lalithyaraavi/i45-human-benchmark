@@ -28,10 +28,7 @@ import statsmodels.api as sm
 import statsmodels.formula.api as smf
 from scipy.stats import spearmanr
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RAW, CLEAN, OUT = (os.path.join(ROOT, d) for d in ("data/raw", "data/clean", "outputs"))
-CORRIDOR = {57: "DALLAS", 71: "ELLIS", 175: "NAVARRO", 82: "FREESTONE", 145: "LEON",
-            154: "MADISON", 236: "WALKER", 170: "MONTGOMERY", 102: "HARRIS"}
+from corridor import CLEAN, OUT, ROADWAY_CSV, COUNTIES as CORRIDOR
 BIN = 2.0
 RU = {1: "rural", 2: "small urban", 3: "urbanized", 4: "large urbanized"}
 FORMULA = "{y} ~ C(area, Treatment('rural')) + log_adt_per_lane"
@@ -39,7 +36,7 @@ FORMULA = "{y} ~ C(area, Treatment('rural')) + log_adt_per_lane"
 
 def segment_years():
     """Truck-miles per main-lane segment per year (same imputation as day 2)."""
-    r = pd.read_csv(os.path.join(RAW, "roadway_inventory_i45.csv"), dtype={"C_SEC": str})
+    r = pd.read_csv(ROADWAY_CSV, dtype={"C_SEC": str})
     kg = r[(r["RDBD_ID"] == "KG") & r["CO"].isin(CORRIDOR)].copy()
     kg["county"] = kg["CO"].map(CORRIDOR)
     base = int(kg["ADT_YEAR"].mode()[0])

@@ -34,15 +34,11 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RAW, CLEAN, OUT = (os.path.join(ROOT, d) for d in ("data/raw", "data/clean", "outputs"))
+from corridor import CLEAN, OUT, NOAA_CSV, STATION_FOR_COUNTY
 
 # PennDOT 2023, Table 360, interstates, hour 1 = 00:00-01:00 (percent of daily trucks)
 PENNDOT_TRUCK_HOURLY = np.array([1.70, 1.40, 1.33, 1.49, 1.89, 2.71, 3.89, 4.78, 5.11, 5.36, 5.68, 5.94,
                                  6.10, 6.22, 6.40, 6.57, 6.52, 6.05, 5.14, 4.30, 3.65, 3.09, 2.58, 2.10])
-STATION_FOR_COUNTY = {"DALLAS": "Dallas Love Field", "ELLIS": "Dallas Love Field", "NAVARRO": "Corsicana",
-                      "FREESTONE": "Corsicana", "LEON": "College Station", "MADISON": "College Station",
-                      "WALKER": "Conroe", "MONTGOMERY": "Conroe", "HARRIS": "Houston IAH"}
 TZ = ZoneInfo("America/Chicago")
 
 
@@ -75,7 +71,7 @@ def daylight_share(lat, lon, year, profile):
 def main():
     crashes = pd.read_csv(os.path.join(CLEAN, "crashes_clean.csv"))
     exp = pd.read_csv(os.path.join(CLEAN, "exposure_county_year.csv"))
-    noaa = pd.read_csv(os.path.join(RAW, "noaa_wet_share_by_station_year.csv"))
+    noaa = pd.read_csv(NOAA_CSV)
     qie = pd.read_csv(os.path.join(OUT, "condition_rates.csv"))
     centres = crashes.groupby("county")[["lat", "lon"]].median()
 

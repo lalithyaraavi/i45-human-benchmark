@@ -24,8 +24,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import gamma, poisson
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CLEAN, OUT = os.path.join(ROOT, "data", "clean"), os.path.join(ROOT, "outputs")
+from corridor import CLEAN, OUT
 ALPHA, POWER = 0.05, 0.80
 ILLUSTRATIVE_MILES = 48_000  # ~200 trips x ~240 mi, from Waabi's public "nearly 200 trips" figure
 

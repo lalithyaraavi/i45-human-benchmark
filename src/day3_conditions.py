@@ -27,8 +27,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import chi2
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CLEAN, OUT = os.path.join(ROOT, "data", "clean"), os.path.join(ROOT, "outputs")
+from corridor import CLEAN, OUT
 RNG = np.random.default_rng(45)
 DRAWS = 4000
 

@@ -4,8 +4,9 @@ Run from the project folder:
     python3 src/day2_benchmark.py
 
 Inputs
-  data/raw/cris_i45_cmv_2016_2025.csv      TxDOT CRIS export (I-45, commercial motor vehicle involved, 2016-2025)
-  data/raw/roadway_inventory_i45.csv       TxDOT Roadway Inventory, all I-45 segments (fetch_roadway_inventory.py)
+  data/raw/cris_<corridor>_cmv_2016_2025.csv   TxDOT CRIS export (corridor highway, commercial motor vehicle involved, 2016-2025)
+  data/raw/roadway_inventory_<corridor>.csv    TxDOT Roadway Inventory segments (fetch_roadway_inventory.py)
+  Corridor picked with CORRIDOR=i45 (default) or i10; see src/corridor.py.
 
 Outputs
   data/clean/crashes_clean.csv             one row per corridor main-lane crash, with grouped fields
@@ -20,21 +21,11 @@ import numpy as np
 import pandas as pd
 from scipy.stats import chi2
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RAW = os.path.join(ROOT, "data", "raw")
-CLEAN = os.path.join(ROOT, "data", "clean")
-OUT = os.path.join(ROOT, "outputs")
-os.makedirs(CLEAN, exist_ok=True)
-os.makedirs(OUT, exist_ok=True)
+from corridor import CLEAN, OUT, CRASHES_CSV, ROADWAY_CSV, COUNTIES as CORRIDOR, COUNTY_ORDER as CORRIDOR_ORDER
 
 YEARS = list(range(2016, 2026))
 
-# Dallas-Houston corridor counties. TxDOT county number -> name.
-# Galveston (85) is on I-45 but south of Houston, so it is left out.
-CORRIDOR = {57: "DALLAS", 71: "ELLIS", 175: "NAVARRO", 82: "FREESTONE", 145: "LEON",
-            154: "MADISON", 236: "WALKER", 170: "MONTGOMERY", 102: "HARRIS"}
-# north-to-south order, for charts
-CORRIDOR_ORDER = ["DALLAS", "ELLIS", "NAVARRO", "FREESTONE", "LEON", "MADISON", "WALKER", "MONTGOMERY", "HARRIS"]
+# Corridor counties (TxDOT number -> name) and their order along the road come from corridor.py.
 
 # Share of crashes NOT reported to police, US 2019 (Blincoe et al., NHTSA DOT HS 813 403, Table 1-3).
 # PDO 59.7%, injury 31.9%, fatal 0%. Correction factor = 1 / (1 - unreported share).
@@ -81,7 +72,7 @@ def group_collision(s):
 
 
 def clean_crashes():
-    df = load_cris(os.path.join(RAW, "cris_i45_cmv_2016_2025.csv"))
+    df = load_cris(CRASHES_CSV)
     n_raw = len(df)
     df = df[df["County"].isin(CORRIDOR.values())]
     n_corr = len(df)
@@ -129,7 +120,7 @@ def build_exposure():
     Missing values are filled with ADT_CUR times the county's median ratio HY_k / ADT_CUR.
     Truck share (TRK_AADT_PCT) is only available for the current year and is held constant.
     """
-    r = pd.read_csv(os.path.join(RAW, "roadway_inventory_i45.csv"))
+    r = pd.read_csv(ROADWAY_CSV)
     kg = r[(r["RDBD_ID"] == "KG") & r["CO"].isin(CORRIDOR)].copy()
     kg["county"] = kg["CO"].map(CORRIDOR)
     base_year = int(kg["ADT_YEAR"].mode()[0])
