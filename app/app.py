@@ -41,6 +41,16 @@ h3 {font-size: 1.35rem !important;}
 .sf-lede {color: rgba(255,255,255,.72); font-size: 1.08rem; max-width: 46rem; line-height: 1.5;}
 .sf-meta {color: rgba(255,255,255,.5); font-size: .82rem; margin-top: 1.4rem; border-top: 1px solid rgba(255,255,255,.14); padding-top: .9rem;}
 .sf-meta b {color: rgba(255,255,255,.85); font-weight: 500;}
+.sf-by {display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .6rem;
+    margin-top: .9rem; color: rgba(255,255,255,.8); font-size: .9rem;}
+.sf-by b {color: #fff; font-weight: 600;}
+.sf-for {display: inline-block; background: #ff2c6b; color: #fff; border-radius: 999px; padding: .22rem .7rem;
+    font-size: .8rem; font-weight: 600; margin-right: .45rem;}
+.sf-links a {color: #fff !important; text-decoration: none; border: 1px solid rgba(255,255,255,.3); border-radius: 999px;
+    padding: .28rem .8rem; font-size: .82rem; margin-left: .35rem;}
+.sf-links a:hover {border-color: #ff2c6b; color: #ff2c6b !important;}
+.sf-links a:first-child {margin-left: 0;}
+.sf-disc {color: rgba(255,255,255,.42); font-size: .76rem; margin-top: .7rem;}
 .sf-tile {background: #fff; border-radius: 1.2rem; padding: 1.3rem 1.4rem; min-height: 9.6rem; margin: .4rem 0 .6rem;}
 .sf-tile.accent {background: #ff2c6b; color: #fff;}
 .hero {font-family: 'Fraunces', Georgia, serif; font-size: 2.7rem; font-weight: 400; color: #191818; line-height: 1.05;}
@@ -153,7 +163,15 @@ hero_slot.markdown(f"""
   <div class="sf-lede">And what would it take for a driverless truck to show it's safer? A human benchmark matched to
   the conditions an AV drives in, built from public Texas crash records and road traffic counts.</div>
   <div class="sf-meta"><b>{hw_name}</b> · 2016-2025 · <b>{_sev['truck_miles_millions'] / 1000:.1f} billion</b> truck-miles ·
-  <b>{int(_sev['crashes']):,}</b> crashes · Independent project using public data, not affiliated with Waabi or TxDOT</div>
+  <b>{int(_sev['crashes']):,}</b> crashes</div>
+  <div class="sf-by">
+    <div><span class="sf-for">Made for Waabi's Safety Methodologies team</span>
+    by <b>Lalithya Raavi</b> · Systems Design Engineering, University of Waterloo</div>
+    <div class="sf-links"><a href="https://github.com/lalithyaraavi/shadowfleet" target="_blank">GitHub</a>
+    <a href="https://linkedin.com/in/lalithyaraavi" target="_blank">LinkedIn</a>
+    <a href="https://lalithya-website.vercel.app" target="_blank">Portfolio</a></div>
+  </div>
+  <div class="sf-disc">Independent project using public data. Not affiliated with or endorsed by Waabi or TxDOT.</div>
 </div>""", unsafe_allow_html=True)
 
 outcome = ctrl_r.radio("Outcome", ["serious or fatal", "any crash"], horizontal=True,
