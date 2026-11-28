@@ -1,0 +1,11 @@
+county_code,county,in_corridor,mainlane_miles,daily_vmt,daily_truck_vmt,source_note
+57,DALLAS,1,17.9,1704746,337824,TxDOT Roadway Inventory RDBD_ID=KG; ADT_YEAR 2025 inventory; pulled 2026-11-28
+71,ELLIS,1,23.4,1422740,364193,same
+82,FREESTONE,1,32.1,1348406,416324,same
+85,GALVESTON,0,23.9,1799369,85580,same (south of Houston; outside Dallas-Houston corridor)
+102,HARRIS,1,48.8,10132530,641749,same
+145,LEON,1,28.6,1223399,396787,same
+154,MADISON,1,18.6,718998,235029,same
+170,MONTGOMERY,1,28.0,4042905,477326,same
+175,NAVARRO,1,30.8,1566426,489745,same
+236,WALKER,1,32.9,1674426,403807,same
