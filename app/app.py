@@ -37,7 +37,9 @@ st.markdown("""
 def load():
     d = {n: pd.read_csv(OUT / f"{n}.csv") for n in
          ["bias_finding", "segments", "where_to_prove", "sensitivity", "benchmark_severity",
-          "benchmark_unimpaired", "public_miles_check", "condition_rates"]}
+          "benchmark_unimpaired", "public_miles_check", "condition_rates", "eb_sites", "eb_validation",
+          "measured_exposure", "measured_bias_check", "measured_condition_rates", "severity_metrics",
+          "severity_calibration", "severity_importance"]}
     return d
 
 
@@ -115,11 +117,19 @@ st.plotly_chart(style(fig, 330), width="stretch")
 st.caption("Matched benchmark: crashes on rural road segments ÷ truck-miles on those segments, times the daylight share "
            "of rural crash risk. Unimpaired: crashes where the truck driver was impaired (alcohol, drugs, fatigue, "
            "medication, illness) removed.")
+mb = D["measured_bias_check"].set_index("metric").loc[S_KEY if outcome == "serious or fatal" else A_KEY]
+st.info(f"Checked with measured exposure (sun position x hourly truck counts, instead of estimating daylight miles "
+        f"from crash records): the naive benchmark overstates human {outcome} risk by "
+        f"**{mb['naive_overstates_by_pct_measured']:.0f}%**. The headline gets stronger, not weaker.")
 
 # ---------------------------------------------------------------- map
 st.header("2. Where the crashes happen")
-seg = D["segments"].dropna(subset=["lat", "lon"]).copy()
-mcol = "ka_rate_per_100M" if outcome == "serious or fatal" else "rate_per_M"
+view = st.radio("Show", ["Empirical Bayes estimate", "raw crash rate"], horizontal=True,
+                help="Empirical Bayes blends each stretch's own history with what's typical for similar roads, "
+                     "so a few unlucky years don't make a stretch look dangerous.")
+seg = D["eb_sites"].dropna(subset=["lat", "lon"]).copy()
+yk = "ka" if outcome == "serious or fatal" else "crashes"
+mcol = f"{yk}_eb_rate" if view.startswith("Empirical") else f"{yk}_raw_rate"
 seg = seg[seg["truck_miles_m"] > 5]
 fig = go.Figure(go.Scattermap(
     lat=seg["lat"], lon=seg["lon"], mode="markers",
@@ -135,8 +145,14 @@ fig = go.Figure(go.Scattermap(
 fig.update_layout(map=dict(style="carto-positron", center=dict(lat=31.4, lon=-96.1), zoom=5.6),
                   height=520, margin=dict(l=0, r=0, t=0, b=0))
 st.plotly_chart(fig, width="stretch")
+v = D["eb_validation"]
+vk = v[v["outcome"] == ("ka" if outcome == "serious or fatal" else "crashes")].set_index("method")
+raw_e = vk.loc["raw rate (early years)", "mean_abs_error_predicting_later_counts"]
+eb_e = vk.loc["Empirical Bayes (early years)", "mean_abs_error_predicting_later_counts"]
 st.caption("Each dot is a ~2-mile stretch of I-45 main lanes (dot size = truck-miles). Urban stretches in Dallas and "
-           "Houston crash about 3x as often per truck-mile as rural ones, but rural crashes are more often serious.")
+           "Houston crash about 3x as often per truck-mile as rural ones, but rural crashes are more often serious. "
+           f"Out-of-time check: ranking stretches on 2016-2020 and predicting 2021-2025 {outcome} counts, Empirical Bayes "
+           f"cut the average error from {raw_e:.2f} to {eb_e:.2f} crashes per stretch ({(1 - eb_e / raw_e):.0%} lower).")
 
 # ---------------------------------------------------------------- proving it
 st.header("3. How many driverless miles to prove it?")
@@ -218,8 +234,42 @@ st.write("This is exactly why Waabi's approach leans on simulation: real-world m
          "case at this stage. NHTSA's crash-reporting data lists 2 Waabi reports from August 2026 on this corridor; "
          "in both, the other vehicle was changing position. NHTSA doesn't assign fault, and neither does this analysis.")
 
+# ---------------------------------------------------------------- severity model
+st.header("6. What makes a truck crash serious?")
+sm = D["severity_metrics"].set_index("model")
+st.write(f"A logistic regression and a gradient-boosted model, trained on 2016-2022 crashes and tested on 2023-2025. "
+         f"Both rank crashes well (AUC **{sm.loc['logistic regression', 'roc_auc']:.2f}** and "
+         f"**{sm.loc['gradient boosting', 'roc_auc']:.2f}**), and the simpler model is slightly better, so it's the one "
+         f"to trust. Serious crashes are {sm.loc['base rate only', 'test_serious_share']:.1%} of the test set; the "
+         f"model's top-ranked crashes are about {sm.loc['logistic regression', 'average_precision'] / sm.loc['base rate only', 'average_precision']:.0f}x as likely to be serious.")
+l, r = st.columns(2)
+imp = D["severity_importance"]
+imp = imp[imp["model"] == "logistic regression"].sort_values("auc_drop")
+imp = imp[imp["auc_drop"] > 0.001]
+nice = {"collision": "crash type", "time_of_day": "time of day", "speed_limit": "speed limit", "surface": "wet or dry road",
+        "light": "light", "weekend": "weekend", "lanes": "number of lanes", "area": "rural or urban",
+        "work_zone": "work zone", "weather": "weather"}
+fig = go.Figure(go.Bar(y=imp["feature"].map(nice), x=imp["auc_drop"], orientation="h", marker_color=BLUE,
+                       marker_line_width=0, width=0.5, hovertemplate="%{y}: AUC drops %{x:.3f} when shuffled<extra></extra>"))
+fig.update_xaxes(title="drop in AUC when the feature is shuffled", title_font=dict(color=INK2))
+l.plotly_chart(style(fig, 300), width="stretch")
+cal = D["severity_calibration"]
+fig = go.Figure()
+fig.add_scatter(x=[0, 0.16], y=[0, 0.16], mode="lines", line=dict(color=INK2, width=1, dash="dot"), name="perfect",
+                hoverinfo="skip")
+for name, colr in [("logistic regression", BLUE), ("gradient boosting", ORANGE)]:
+    cc = cal[cal["model"] == name]
+    fig.add_scatter(x=cc["mean_predicted"], y=cc["observed_rate"], mode="lines+markers", name=name,
+                    line=dict(color=colr, width=2), marker=dict(size=8),
+                    hovertemplate="predicted %{x:.1%}<br>actual %{y:.1%}<extra>" + name + "</extra>")
+fig.update_xaxes(title="predicted chance of serious/fatal", tickformat=".0%", title_font=dict(color=INK2))
+fig.update_yaxes(title="actual share serious/fatal", tickformat=".0%", title_font=dict(color=INK2))
+r.plotly_chart(style(fig, 300), width="stretch")
+st.caption("Left: crash type matters most (sideswipes are rarely serious; rear-ends and single-vehicle crashes often "
+           "are), then time of day. Right: calibration. When the model says 10%, about 10% of those crashes were serious.")
+
 # ---------------------------------------------------------------- sensitivity
-st.header("6. How much the matched benchmark depends on assumptions")
+st.header("7. How much the matched benchmark depends on assumptions")
 s = D["sensitivity"]
 s = s[s["outcome"] == outcome].copy()
 s["span"] = s["high"] - s["low"]
@@ -255,6 +305,11 @@ with st.expander("Methods, data and limitations"):
   one-at-fault crashes (Stamatiadis and Deacon, 1997). Used only within area type.
 - Miles to prove: one-sided exact Poisson test, alpha 0.05, 80% power, benchmark treated as known.
 - Confidence curves: Gamma posterior with a Jeffreys prior.
+- Measured exposure check: sun position for every 10 minutes of 2016-2025 x an interstate hourly truck profile
+  (PennDOT continuous classifiers, used as a proxy), and NOAA hourly rain at 5 airports along I-45.
+- Hotspots: negative binomial safety performance function + Empirical Bayes (Highway Safety Manual method),
+  validated out of time.
+- Severity: logistic regression vs gradient boosting, time split, calibration and permutation importance.
 
 **Limitations**
 - Truck share held at the current year for all 10 years.
