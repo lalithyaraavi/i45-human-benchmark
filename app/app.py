@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "outputs"
 sys.path.insert(0, str(ROOT / "src"))
 from day4_proof import miles_to_prove, prob_safer, zero_event_miles  # noqa: E402
+from target_check import check as target_check  # noqa: E402
 
 # palette (reference categorical slots 1-2, text inks, recessive grid)
 BLUE, ORANGE = "#257de0", "#f47230"
@@ -33,17 +34,25 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
+HIGHWAYS = {"I-45 Dallas-Houston": ("I-45", OUT), "I-10 Houston-San Antonio": ("I-10", OUT / "i10")}
+hw_name = st.segmented_control("Highway", list(HIGHWAYS), default="I-45 Dallas-Houston",
+                               help="Same pipeline on both corridors. I-45 is Waabi's Dallas-Houston lane.") \
+    or "I-45 Dallas-Houston"
+HW, OUT_C = HIGHWAYS[hw_name]
+IS_I45 = HW == "I-45"
+
+
 @st.cache_data
-def load():
-    d = {n: pd.read_csv(OUT / f"{n}.csv") for n in
+def load(out_dir):
+    d = {n: pd.read_csv(out_dir / f"{n}.csv") for n in
          ["bias_finding", "segments", "where_to_prove", "sensitivity", "benchmark_severity",
           "benchmark_unimpaired", "public_miles_check", "condition_rates", "eb_sites", "eb_validation",
           "measured_exposure", "measured_bias_check", "measured_condition_rates", "severity_metrics",
-          "severity_calibration", "severity_importance"]}
+          "severity_calibration", "severity_importance", "scenario_priorities", "miles_to_prove"]}
     return d
 
 
-D = load()
+D = load(OUT_C)
 bias = D["bias_finding"].set_index("metric")
 A_KEY, S_KEY = "any crash (per M truck-miles)", "serious or fatal (per 100M)"
 BENCH = {
@@ -84,8 +93,10 @@ def style(fig, h=360):
 # ---------------------------------------------------------------- header
 st.markdown('<div class="kicker">ShadowFleet · matched human crash baselines for autonomous trucking</div>',
             unsafe_allow_html=True)
-st.caption("I-45, Dallas to Houston · 2016-2025 · 12.2 billion truck-miles · 9,774 crashes · checked on I-10")
-st.title("How safe is a human truck driver on I-45?")
+_sev = D["benchmark_severity"].set_index("group").loc["any crash"]
+st.caption(f"{hw_name} · 2016-2025 · "
+           f"{_sev['truck_miles_millions'] / 1000:.1f} billion truck-miles · {int(_sev['crashes']):,} crashes")
+st.title(f"How safe is a human truck driver on {HW}?")
 st.write("And what would it take for a driverless truck to show it's safer? Built from public Texas crash "
          "records (TxDOT CRIS) and TxDOT road traffic counts.")
 
@@ -143,15 +154,20 @@ fig = go.Figure(go.Scattermap(
     hovertemplate="<b>%{customdata[0]} County</b> · section %{customdata[1]}, mile %{customdata[2]}-%{customdata[3]}<br>"
                   "%{customdata[8]}<br>%{customdata[4]} crashes, %{customdata[5]} serious/fatal<br>"
                   "%{customdata[6]}M truck-miles<br><b>%{customdata[7]}</b> " + B["label"] + "<extra></extra>"))
-fig.update_layout(map=dict(style="carto-positron", center=dict(lat=31.4, lon=-96.1), zoom=5.6),
+fig.update_layout(map=dict(style="carto-positron", center=dict(lat=float(seg["lat"].mean()), lon=float(seg["lon"].mean())),
+                           zoom=5.6 if IS_I45 else 6.2),
                   height=520, margin=dict(l=0, r=0, t=0, b=0))
 st.plotly_chart(fig, width="stretch")
 v = D["eb_validation"]
 vk = v[v["outcome"] == ("ka" if outcome == "serious or fatal" else "crashes")].set_index("method")
 raw_e = vk.loc["raw rate (early years)", "mean_abs_error_predicting_later_counts"]
 eb_e = vk.loc["Empirical Bayes (early years)", "mean_abs_error_predicting_later_counts"]
-st.caption("Each dot is a ~2-mile stretch of I-45 main lanes (dot size = truck-miles). Urban stretches in Dallas and "
-           "Houston crash about 3x as often per truck-mile as rural ones, but rural crashes are more often serious. "
+_sg = D["segments"].assign(r=D["segments"]["area"].eq("rural")).groupby("r")[["crashes", "ka", "truck_miles_m"]].sum()
+_ratio = (_sg.loc[False, "crashes"] / _sg.loc[False, "truck_miles_m"]) / (_sg.loc[True, "crashes"] / _sg.loc[True, "truck_miles_m"])
+_rural_sev = _sg.loc[True, "ka"] / _sg.loc[True, "crashes"] > _sg.loc[False, "ka"] / _sg.loc[False, "crashes"]
+st.caption(f"Each dot is a ~2-mile stretch of {HW} main lanes (dot size = truck-miles). Urban stretches crash about "
+           f"{_ratio:.0f}x as often per truck-mile as rural ones"
+           f"{', but rural crashes are more often serious' if _rural_sev else ''}. "
            f"Out-of-time check: ranking stretches on 2016-2020 and predicting 2021-2025 {outcome} counts, Empirical Bayes "
            f"cut the average error from {raw_e:.2f} to {eb_e:.2f} crashes per stretch ({(1 - eb_e / raw_e):.0%} lower).")
 
@@ -198,8 +214,39 @@ st.plotly_chart(style(fig, 380), width="stretch")
 st.caption("Bayesian: AV rate ~ Gamma(0.5 + events, miles), with events at their expected count. An AV that is only "
            "as safe as the humans it replaces looks almost certainly safer if it is compared to all human driving.")
 
+# ---------------------------------------------------------------- target checker
+st.header("4. Check an AV fleet against the target")
+st.write("Enter a fleet's driverless miles and crash count. The check uses an exact one-sided Poisson test: it passes "
+         "only if the 95% upper bound on the AV's crash rate sits below the target.")
+l, r = st.columns([1, 2])
+with l:
+    t_out = st.radio("Crash level", ["serious or fatal", "any crash"], horizontal=True, key="t_out")
+    t_bench = st.selectbox("Human benchmark", keys, index=2, format_func=lambda k: BENCH_NAMES[k], key="t_bench")
+    t_better = st.slider("Target: AV safer by", 0, 50, 0, step=5, format="%d%%", key="t_better",
+                         help="0% = at least as safe as the benchmark, which is Waabi's stated bar.") / 100
+    t_miles = st.number_input("Driverless miles", min_value=1_000.0, value=50_000_000.0, step=1_000_000.0,
+                              format="%.0f")
+    t_events = st.number_input(f"{t_out.capitalize()} crashes in those miles", min_value=0, value=0, step=1)
+TB = BENCH[t_out]
+res = target_check(t_miles, int(t_events), TB[t_bench] / TB["unit"], t_better)
+with r:
+    good = res.verdict.startswith("meets")
+    bad = res.verdict.startswith("worse")
+    (st.success if good else st.error if bad else st.warning)(f"**{res.verdict.capitalize()}**")
+    u = TB["unit"]
+    st.markdown(
+        f"- Target: **{res.target_rate * u:.2f}** {TB['label']}\n"
+        f"- AV so far: **{res.av_rate * u:.2f}** (95% upper bound **{res.av_rate_high * u:.2f}**)\n"
+        f"- A fleet exactly at the target would have **{res.expected_at_target:.2f}** {t_out} crashes in "
+        f"{fmt_miles(t_miles)} miles; p = **{res.p_value:.3f}**\n"
+        f"- Probability the AV's true rate is below the target: **{res.prob_below_target:.0%}**")
+    if not good:
+        st.write(f"With no more {t_out} crashes, it needs **{fmt_miles(res.more_miles_if_no_events)}** more miles "
+                 f"to meet the target.")
+st.caption("Benchmark treated as known (its own uncertainty is in section 9). Jeffreys prior for the probability.")
+
 # ---------------------------------------------------------------- where first
-st.header("4. Safest to drive ≠ fastest to prove")
+st.header("5. Safest to drive ≠ fastest to prove")
 w = D["where_to_prove"]
 w = w[w["outcome"] == outcome].copy()
 w["cell"] = w["area"].str.capitalize() + ", " + w["light"]
@@ -222,7 +269,10 @@ st.write(f"Where humans crash more, an improvement shows up in fewer miles. Prov
          f"operate in are the slowest place to build statistical evidence.")
 
 # ---------------------------------------------------------------- public numbers
-st.header("5. What early operating miles can and can't show")
+st.header("6. What early operating miles can and can't show")
+if not IS_I45:
+    st.caption("Waabi's reported trips and NHTSA reports are on its Dallas-Houston lane, so the numbers below use I-10 "
+               "human rates only as a comparison.")
 p = D["public_miles_check"]
 pm = p[(p["benchmark"] == "matched + unimpaired") & (p["outcome"] == outcome)].iloc[0]
 st.write(
@@ -236,7 +286,7 @@ st.write("This is exactly why Waabi's approach leans on simulation: real-world m
          "in both, the other vehicle was changing position. NHTSA doesn't assign fault, and neither does this analysis.")
 
 # ---------------------------------------------------------------- severity model
-st.header("6. What makes a truck crash serious?")
+st.header("7. What makes a truck crash serious?")
 sm = D["severity_metrics"].set_index("model")
 st.write(f"A logistic regression and a gradient-boosted model, trained on 2016-2022 crashes and tested on 2023-2025. "
          f"Both rank crashes well (AUC **{sm.loc['logistic regression', 'roc_auc']:.2f}** and "
@@ -269,8 +319,41 @@ r.plotly_chart(style(fig, 300), width="stretch")
 st.caption("Left: crash type matters most (sideswipes are rarely serious; rear-ends and single-vehicle crashes often "
            "are), then time of day. Right: calibration. When the model says 10%, about 10% of those crashes were serious.")
 
+# ---------------------------------------------------------------- scenarios
+st.header("8. What to simulate first")
+sc = D["scenario_priorities"].copy()
+top = sc.iloc[0]
+first = sc[sc["tier"] == "test first"]
+st.write(
+    f"Every crash sorted by type x light x road surface. The rate is serious/fatal crashes per 100M truck-miles "
+    f"driven **in that condition** (truck-miles split with the measured day/night and wet/dry shares). "
+    f"**{top['scenario'].capitalize()}** comes first: {top['serious_per_100M']:.1f} per 100M, and "
+    f"{top['share_of_all_serious']:.0%} of all serious crashes. The {len(first)} \"test first\" scenarios cover "
+    f"{first['share_of_all_serious'].sum():.0%} of serious crashes.")
+sc = sc[sc["serious"] > 0].head(12).iloc[::-1]
+colors = {"test first": ORANGE, "test next": BLUE, "background": "#9dc8f7"}
+fig = go.Figure()
+for tier in ["test first", "test next", "background"]:
+    t = sc[sc["tier"] == tier]
+    if t.empty:
+        continue
+    fig.add_bar(y=t["scenario"], x=t["serious_per_100M"], orientation="h", marker_color=colors[tier],
+                marker_line_width=0, width=0.55, name=tier,
+                error_x=dict(type="data", symmetric=False, array=t["serious_per_100M_high"] - t["serious_per_100M"],
+                             arrayminus=t["serious_per_100M"] - t["serious_per_100M_low"], color=INK2, thickness=1),
+                customdata=np.stack([t["crashes"], t["serious"], t["serious_share_shrunk"],
+                                     t["share_of_all_serious"]], axis=1),
+                hovertemplate="%{y}<br>%{x:.2f} serious per 100M truck-miles in this condition<br>"
+                              "%{customdata[0]} crashes, %{customdata[1]} serious (%{customdata[2]:.0%} after shrinkage)"
+                              "<br>%{customdata[3]:.0%} of all serious crashes<extra></extra>")
+fig.update_xaxes(title="serious/fatal crashes per 100M truck-miles in that condition", title_font=dict(color=INK2))
+fig.update_yaxes(categoryorder="array", categoryarray=list(sc["scenario"]))
+st.plotly_chart(style(fig, 420), width="stretch")
+st.caption("Lines show exact 95% intervals; small cells (wet nights) are uncertain. Light and surface treated as "
+           "independent when splitting truck-miles. A simulation test plan would weight scenarios by this rate.")
+
 # ---------------------------------------------------------------- sensitivity
-st.header("7. How much the matched benchmark depends on assumptions")
+st.header("9. How much the matched benchmark depends on assumptions")
 s = D["sensitivity"]
 s = s[s["outcome"] == outcome].copy()
 s["span"] = s["high"] - s["low"]
@@ -287,13 +370,20 @@ fig.add_vline(x=base, line=dict(color=INK2, width=1))
 fig.update_layout(barmode="overlay")
 fig.update_xaxes(title=f"matched benchmark, {outcome} {B['label']}", title_font=dict(color=INK2))
 st.plotly_chart(style(fig, 320), width="stretch")
-st.caption("The headline (matched ≈ half of naive) survives every row. Biggest swing for any crash: correcting for "
-           "unreported crashes. For serious/fatal crashes: the truck share of traffic.")
+_naive = B["naive"]
+_same_basis = s[~s["assumption"].str.contains("unreported")]
+_holds = _same_basis["high"].max() < _naive
+_big = s.iloc[-1]["assumption"]
+st.caption(f"Biggest swing: {_big}. "
+           + (f"Every other case stays below the naive benchmark ({_naive:.2f}), so the bias finding holds."
+              if _holds else f"At the high end it reaches the naive benchmark ({_naive:.2f}).")
+           + (" Correcting for unreported crashes raises the naive benchmark by the same factor, so it doesn't "
+              "change the comparison." if s["assumption"].str.contains("unreported").any() else ""))
 
 # ---------------------------------------------------------------- second corridor
 cmp_path = OUT / "corridor_comparison.csv"
 if cmp_path.exists():
-    st.header("8. Does it hold on another highway?")
+    st.header("10. Does it hold on another highway?")
     cmp = pd.read_csv(cmp_path).set_index("metric")
     rows = {
         "truck-involved crashes (2016-2025)": ("truck-involved crashes, main lanes (2016-2025)", "{:,.0f}"),
@@ -319,6 +409,22 @@ if cmp_path.exists():
     st.dataframe(pd.DataFrame(tbl).T, width="stretch")
     st.caption("The matched serious/fatal benchmark comes out almost the same on both corridors, and the naive "
                "benchmark overstates human risk on both. The night effect is smaller on I-10 (2.1x vs 3.0x).")
+
+# ---------------------------------------------------------------- related work
+with st.expander("Related work: how this builds on published AV safety research"):
+    st.markdown("""
+- **Waabi's VSSA (2023)** sets the bar: *at least as safe as a licensed and unimpaired human driver* in the same ODD.
+  ShadowFleet turns that into a number for a Texas corridor.
+- **RAND, *Driving to Safety* (Kalra and Paddock, 2016)**: the statistics of proving AV safety by driving. Same kind of
+  calculation here, with a matched truck benchmark and 80% power.
+- **Waymo's benchmark papers (Scanlon et al., 2024; Kusano et al., 2024)**: human benchmarks from public police
+  reports, with underreporting correction. Same steps here, for heavy trucks on a freight corridor, plus measured exposure.
+- **UL 4600 and ISO 21448**: safety cases and scenario coverage. The benchmark is safety-case evidence; the scenario
+  ranking feeds scenario selection.
+- **Highway Safety Manual / Hauer (Empirical Bayes)** and **quasi-induced exposure (Stamatiadis and Deacon, 1997)**.
+
+Full write-up with what's borrowed and what's new: `RELATED_WORK.md` in the repo.
+""")
 
 # ---------------------------------------------------------------- methods
 with st.expander("Methods, data and limitations"):
