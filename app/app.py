@@ -1,4 +1,4 @@
-"""I-45 Human Benchmark app.
+"""ShadowFleet app: matched human crash baselines for autonomous trucking.
 
 Run locally from the repo root:
     python3 -m streamlit run app/app.py
@@ -22,7 +22,7 @@ BLUE, ORANGE = "#257de0", "#f47230"
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 SEQ = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
 
-st.set_page_config(page_title="I-45 Human Benchmark", layout="wide")
+st.set_page_config(page_title="ShadowFleet", layout="wide")
 st.markdown("""
 <style>
 .block-container {max-width: 1100px; padding-top: 3.5rem;}
@@ -82,8 +82,9 @@ def style(fig, h=360):
 
 
 # ---------------------------------------------------------------- header
-st.markdown('<div class="kicker">I-45, Dallas to Houston · 2016-2025 · 12.2 billion truck-miles · 9,774 crashes</div>',
+st.markdown('<div class="kicker">ShadowFleet · matched human crash baselines for autonomous trucking</div>',
             unsafe_allow_html=True)
+st.caption("I-45, Dallas to Houston · 2016-2025 · 12.2 billion truck-miles · 9,774 crashes · checked on I-10")
 st.title("How safe is a human truck driver on I-45?")
 st.write("And what would it take for a driverless truck to show it's safer? Built from public Texas crash "
          "records (TxDOT CRIS) and TxDOT road traffic counts.")
@@ -349,7 +350,7 @@ with st.expander("Methods, data and limitations"):
 - The daylight, rural domain is illustrative, not Waabi's actual operating domain.
 - Police-reported crashes are not the same as Waabi's "critical events", which also include conflicts without a collision.
 
-Code and data: github.com/lalithyaraavi/i45-human-benchmark
+Code and data: github.com/lalithyaraavi/shadowfleet
 """)
 st.caption("Independent analysis using public data. Not affiliated with Waabi or TxDOT. Any conclusions are my own and "
            "not those of the State of Texas or TxDOT.")
