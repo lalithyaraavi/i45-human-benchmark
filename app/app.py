@@ -64,9 +64,19 @@ a {color: #ff2c6b;}
 .sf-kf-n {font-family: 'Fraunces', Georgia, serif; font-size: 2rem; line-height: 1.1; color: #ff2c6b;}
 .sf-kf-t {color: #5c5856; font-size: .86rem; line-height: 1.35; margin-top: .3rem;}
 @media (max-width: 800px) {.sf-grid {grid-template-columns: repeat(2, 1fr);}}
-.stTabs [data-baseweb="tab-list"] {gap: .3rem; border-bottom: 1px solid #d6d3cf; margin-top: .8rem;}
-.stTabs [data-baseweb="tab"] {font-weight: 500; padding: .6rem .9rem; font-size: .95rem;}
-.stTabs [data-baseweb="tab-panel"] {padding-top: .4rem;}
+.sf-tabs-label {color: #191818; font-weight: 600; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; margin: 1.6rem 0 .5rem;}
+.sf-tabs-label span {color: #6b6663; font-weight: 400; letter-spacing: 0; text-transform: none; font-size: .9rem; margin-left: .5rem;}
+.stTabs [role="tablist"] {flex-wrap: wrap !important; gap: .5rem !important; border-bottom: none !important;
+    box-shadow: none !important; background: transparent !important; overflow: visible !important;}
+.stTabs [role="tablist"]::after, .stTabs [role="tablist"]::before, .stTabs [role="tab"]::after, .stTabs [role="tab"]::before,
+.stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"], .stTabs .react-aria-SelectionIndicator {display: none !important;}
+.stTabs [role="tab"] {background: #fff !important; border-radius: 999px !important; padding: .7rem 1.25rem !important;
+    height: auto !important; border: 1px solid #d6d3cf !important; color: #191818 !important; transition: all .15s ease;
+    box-shadow: none !important; margin: 0 !important;}
+.stTabs [role="tab"] p {font-size: 1rem !important; font-weight: 600 !important; color: inherit !important;}
+.stTabs [role="tab"]:hover {border-color: #ff2c6b !important; color: #ff2c6b !important;}
+.stTabs [role="tab"][aria-selected="true"] {background: #191818 !important; color: #fff !important; border-color: #191818 !important;}
+.stTabs [role="tabpanel"] {padding-top: .6rem;}
 </style>
 """, unsafe_allow_html=True)
 
@@ -157,7 +167,8 @@ for col, key in zip([c1, c2, c3], ["naive", "matched", "matched + unimpaired"]):
                  f'{B["label"]}<br><b>{BENCH_NAMES[key]}</b></div></div>', unsafe_allow_html=True)
 
 
-tab_objs = st.tabs(["Overview", "Where crashes happen", "Proving safety", "Safety gaps", "Robustness", "Methods & sources"])
+st.markdown('<div class="sf-tabs-label">Explore the analysis <span>6 sections, pick one</span></div>', unsafe_allow_html=True)
+tab_objs = st.tabs(["Overview", "Crash map", "Proving safety", "Safety gaps", "Robustness", "Methods & sources"])
 
 with tab_objs[0]:
     # ---------------------------------------------------------------- key findings
