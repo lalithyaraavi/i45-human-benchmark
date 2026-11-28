@@ -28,6 +28,8 @@ STEPS = [
     ("src/measured_exposure.py", lambda: True, ""),
     ("src/hotspots_eb.py", lambda: True, ""),
     ("src/model_severity.py", lambda: True, ""),
+    ("src/scenarios.py", lambda: True, ""),
+    ("src/run_sql.py", lambda: True, ""),
     ("src/compare_corridors.py", lambda: True, ""),
 ]
 

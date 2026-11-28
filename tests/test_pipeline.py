@@ -115,3 +115,31 @@ def test_findings_hold_on_i10():
     m = pd.read_csv(os.path.join(OUT, "i10", "measured_exposure.csv"))
     day = m[m["measure"].str.startswith("daylight")].set_index("method")["share"]
     assert abs(day.filter(like="PennDOT").iloc[0] - day.filter(like="QIE").iloc[0]) < 0.06
+
+
+# ---------------------------------------------------------------- target checker and scenarios
+def test_target_check_matches_rule_of_three():
+    from scipy import stats
+    from target_check import check
+    rate = 1.7e-8
+    edge = stats.chi2.ppf(0.95, 2) / 2 / rate          # ~3 / rate
+    assert check(edge * 1.01, 0, rate).verdict.startswith("meets")
+    assert not check(edge * 0.99, 0, rate).verdict.startswith("meets")
+    r = check(edge * 0.5, 0, rate)
+    assert abs(r.miles + r.more_miles_if_no_events - edge) / edge < 1e-9
+    assert check(1e7, 3, rate).verdict.startswith("worse")
+
+
+def test_scenarios_cover_all_serious_crashes():
+    s = pd.read_csv(os.path.join(OUT, "scenario_priorities.csv"))
+    c = pd.read_csv(os.path.join(CLEAN, "crashes_clean.csv"))
+    known = c[(c["light"] != "unknown") & (c["surface"] != "unknown")]
+    assert s["serious"].sum() == known["serious_or_fatal"].sum()
+    assert abs(s["share_of_all_serious"].sum() - 1) < 1e-9
+    assert s.iloc[0]["collision"] == "rear end" and s.iloc[0]["light"] == "dark/twilight"
+
+
+def test_sql_matches_pandas():
+    import run_sql
+    checks = run_sql.check(run_sql.run_all(run_sql.connect()))
+    assert all(ok for _, ok in checks), [c for c, ok in checks if not ok]
