@@ -19,6 +19,7 @@ Built from 10 years of public Texas crash records (13,059 crashes involving a co
 5. **Location drives crash frequency:** urban stretches in Dallas and Houston crash ~3x as often per truck-mile as rural ones. Empirical Bayes ranking points to two Dallas interchanges (sections 0092-02 and 0092-14) as the top serious-crash sites, and cuts the error predicting later serious crashes by 20% vs raw rates.
 6. **What makes a crash serious:** crash type first (sideswipes rarely are), then time of day (8-11 pm has 2.4x the odds). A logistic model tested on later years reaches AUC 0.78 and is well calibrated.
 7. **The exposure estimates hold up.** Day/night and wet/dry splits estimated from crash data (quasi-induced exposure) match an independent measurement from sun position and NOAA hourly rain within 4 and 2 points.
+8. **It holds on a second highway.** Rerun with the same code on I-10 Houston-San Antonio (11,250 crashes, 13.6B truck-miles), the matched serious/fatal benchmark is 1.80 vs 1.79 per 100M on I-45, and the naive benchmark overstates human risk by 77% (95% interval 41-128%). Details in [corridor_i10_notes.md](corridor_i10_notes.md).
 
 Every method is explained in plain English with a worked example in [EXPLAINER.md](EXPLAINER.md).
 
@@ -34,8 +35,12 @@ python3 -m streamlit run app/app.py
 ```
 pip install -r requirements.txt pytest
 python3 run_all.py      # whole pipeline, ~30 s (roadway fetch skipped if the file exists)
-python3 -m pytest -q    # 11 checks on counts, rates, math and model quality
+python3 -m pytest -q    # 12 checks on counts, rates, math, model quality and the second corridor
+
+CORRIDOR=i10 python3 run_all.py   # same pipeline on I-10 Houston-San Antonio -> outputs/i10
 ```
+
+Corridor settings (highway, counties, weather stations) live in `src/corridor.py`.
 
 Tests run on every push (GitHub Actions). Pipeline steps, in order:
 
@@ -50,14 +55,15 @@ Tests run on every push (GitHub Actions). Pipeline steps, in order:
 | `src/measured_exposure.py` | sun position + hourly truck profile + NOAA rain, checks the exposure estimates |
 | `src/hotspots_eb.py` | negative binomial safety model, Empirical Bayes site ranking, out-of-time validation |
 | `src/model_severity.py` | serious/fatal crash model, time split, calibration, feature importance |
+| `src/compare_corridors.py` | I-45 vs I-10 side by side -> outputs/corridor_comparison.csv |
 
 The CRIS crash export is in `data/raw/` with the exact query in `day1_notes.md`.
 
 ## Data
 
-- **Crashes:** TxDOT Crash Records Information System (CRIS) public query: I-45, 2016-2025, commercial motor vehicle involved.
+- **Crashes:** TxDOT Crash Records Information System (CRIS) public query: I-45 (and I-10 for the second corridor), 2016-2025, commercial motor vehicle involved.
 - **Truck-miles:** TxDOT Roadway Inventory (main-lane segments, traffic counts by year, truck share).
-- **Weather:** NOAA Local Climatological Data, hourly precipitation at 5 airports along the corridor.
+- **Weather:** NOAA Local Climatological Data, hourly precipitation at 5 airports along each corridor.
 - **Truck timing:** PennDOT 2023 traffic data, interstate truck hourly profile (Table 360).
 - **Underreporting:** NHTSA, Blincoe et al. 2023, *The Economic and Societal Impact of Motor Vehicle Crashes, 2019 (Revised)*, DOT HS 813 403.
 - **Context:** Waabi's Voluntary Safety Self-Assessment and public posts; NHTSA Standing General Order crash reports. See `sources.md`.

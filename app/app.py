@@ -289,6 +289,36 @@ st.plotly_chart(style(fig, 320), width="stretch")
 st.caption("The headline (matched ≈ half of naive) survives every row. Biggest swing for any crash: correcting for "
            "unreported crashes. For serious/fatal crashes: the truck share of traffic.")
 
+# ---------------------------------------------------------------- second corridor
+cmp_path = OUT / "corridor_comparison.csv"
+if cmp_path.exists():
+    st.header("8. Does it hold on another highway?")
+    cmp = pd.read_csv(cmp_path).set_index("metric")
+    rows = {
+        "truck-involved crashes (2016-2025)": ("truck-involved crashes, main lanes (2016-2025)", "{:,.0f}"),
+        "truck-miles": ("truck-miles (billions)", "{:.1f}B"),
+        "naive serious/fatal rate per 100M": ("naive benchmark, serious/fatal per 100M", "{:.2f}"),
+        "matched (daylight, rural) per 100M": ("matched (daylight, rural), serious/fatal per 100M", "{:.2f}"),
+        "naive overstates serious/fatal risk by": ("naive overstates serious/fatal risk by (%)", "{:.0f}%"),
+        "same, with measured exposure": ("naive overstates serious/fatal, measured exposure (%)", "{:.0f}%"),
+        "daylight share: measured vs QIE": None,
+        "night vs day serious/fatal rate": ("night vs day serious/fatal rate (x)", "{:.1f}x"),
+        "miles to prove 20% safer (Waabi's bar)": ("miles to prove 20% safer, serious/fatal, matched + unimpaired (billions)", "{:.1f}B"),
+        "severity model AUC": ("severity model AUC (logistic, tested on 2023-2025)", "{:.2f}"),
+    }
+    tbl = {}
+    for label, spec in rows.items():
+        if spec is None:
+            tbl[label] = {c: f"{cmp.loc['daylight share of truck-miles, measured', c]:.0%} vs "
+                             f"{cmp.loc['daylight share of truck-miles, QIE', c]:.0%}" for c in cmp.columns}
+        else:
+            tbl[label] = {c: spec[1].format(cmp.loc[spec[0], c]) for c in cmp.columns}
+    st.markdown("The whole pipeline rerun on I-10 between Houston and San Antonio. Same data sources and code; "
+                "only the highway, counties and weather stations change.")
+    st.dataframe(pd.DataFrame(tbl).T, width="stretch")
+    st.caption("The matched serious/fatal benchmark comes out almost the same on both corridors, and the naive "
+               "benchmark overstates human risk on both. The night effect is smaller on I-10 (2.1x vs 3.0x).")
+
 # ---------------------------------------------------------------- methods
 with st.expander("Methods, data and limitations"):
     st.markdown("""
@@ -307,6 +337,7 @@ with st.expander("Methods, data and limitations"):
 - Confidence curves: Gamma posterior with a Jeffreys prior.
 - Measured exposure check: sun position for every 10 minutes of 2016-2025 x an interstate hourly truck profile
   (PennDOT continuous classifiers, used as a proxy), and NOAA hourly rain at 5 airports along I-45.
+- Second corridor: the same pipeline on I-10 Houston-San Antonio (`CORRIDOR=i10 python3 run_all.py`).
 - Hotspots: negative binomial safety performance function + Empirical Bayes (Highway Safety Manual method),
   validated out of time.
 - Severity: logistic regression vs gradient boosting, time split, calibration and permutation importance.

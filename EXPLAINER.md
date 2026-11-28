@@ -2,7 +2,7 @@
 
 Each method in plain English: what it is, a worked example with numbers from this data, and the questions it usually raises.
 
-Contents: [1. Crash rate benchmark](#1-crash-rate-benchmark) · [2. Underreporting](#2-underreporting-correction) · [3. Quasi-induced exposure](#3-quasi-induced-exposure-qie) · [4. Unimpaired benchmark](#4-unimpaired-benchmark) · [5. Naive vs matched](#5-naive-vs-matched-benchmark-the-bias-finding) · [6. Miles to prove](#6-miles-to-prove) · [7. Confidence curves](#7-confidence-curves) · [8. Measured exposure](#8-measured-exposure-check) · [9. Empirical Bayes hotspots](#9-empirical-bayes-hotspots) · [10. Severity model](#10-crash-severity-model) · [11. Sensitivity](#11-sensitivity-analysis)
+Contents: [1. Crash rate benchmark](#1-crash-rate-benchmark) · [2. Underreporting](#2-underreporting-correction) · [3. Quasi-induced exposure](#3-quasi-induced-exposure-qie) · [4. Unimpaired benchmark](#4-unimpaired-benchmark) · [5. Naive vs matched](#5-naive-vs-matched-benchmark-the-bias-finding) · [6. Miles to prove](#6-miles-to-prove) · [7. Confidence curves](#7-confidence-curves) · [8. Measured exposure](#8-measured-exposure-check) · [9. Empirical Bayes hotspots](#9-empirical-bayes-hotspots) · [10. Severity model](#10-crash-severity-model) · [11. Sensitivity](#11-sensitivity-analysis) · [12. Second corridor](#12-second-corridor-i-10)
 
 ---
 
@@ -135,3 +135,14 @@ For all crashes the gain is smaller (error 9.46 vs 9.99) because counts are larg
 - *Which assumption matters most?* Truck share of traffic, then statistical noise. Data collection on truck volumes would tighten the benchmark more than more crash years.
 - *Why does underreporting only move the any-crash bar?* Serious and fatal crashes are almost always reported.
 - *What isn't covered?* Changes in truck safety technology over the decade, and whether Texas trucks differ from the national underreporting factors.
+
+## 12. Second corridor (I-10)
+
+**In plain English.** One road can fool you: a pattern might be a quirk of I-45 rather than something about truck driving. So the same code ran on I-10 between Houston and San Antonio, a corridor of similar length with its own counties, traffic and weather stations. Only the settings in `src/corridor.py` change.
+
+**Worked example.** Matched (daylight, rural) serious/fatal benchmark: **1.79 per 100M on I-45, 1.80 on I-10**. Naive overstates it by 92% on I-45 and 77% on I-10, and both intervals sit well above zero. QIE daylight share vs measured: 69% vs 70% on I-10. Miles to prove 20% safer: ~8.5B on both.
+
+**Common questions**
+- *What didn't replicate?* The night effect is smaller on I-10 (serious crashes 2.1x vs 3.0x more likely per mile at night), so the gap between the fastest and slowest place to build evidence shrinks from 3.6x to 2.7x.
+- *Why I-10 Houston-San Antonio?* It has the same shape as I-45: two big metros joined by well over 100 miles of rural interstate, so the same daylight, rural domain exists on it. It shares Harris County, but almost all of its miles are on different road.
+- *What was hard about it?* Weather. Three airports in the middle of the corridor only file a rain value when it rains, so they can't give a share of hours. Those counties use the nearest airport that reports every hour.
