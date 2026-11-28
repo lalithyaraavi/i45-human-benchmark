@@ -159,7 +159,7 @@ _sev = D["benchmark_severity"].set_index("group").loc["any crash"]
 hero_slot.markdown(f"""
 <div class="sf-hero">
   <div class="sf-kicker">ShadowFleet · matched human crash baselines for autonomous trucking</div>
-  <div class="sf-title">How safe is a human truck driver on {HW}?</div>
+  <div class="sf-title">How safe is a human truck driver on <span style="white-space:nowrap">{HW}?</span></div>
   <div class="sf-lede">And what would it take for a driverless truck to show it's safer? A human benchmark matched to
   the conditions an AV drives in, built from public Texas crash records and road traffic counts.</div>
   <div class="sf-meta"><b>{hw_name}</b> · 2016-2025 · <b>{_sev['truck_miles_millions'] / 1000:.1f} billion</b> truck-miles ·
