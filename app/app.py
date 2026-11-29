@@ -93,6 +93,25 @@ h3 {font-size: 1.25rem !important; font-weight: 700 !important;}
 .stTabs [role="tab"][aria-selected="true"] {background: var(--green) !important; color: #fff !important; border-color: var(--green) !important;}
 .stTabs [role="tabpanel"] {padding-top: .4rem;}
 
+/* section navigation (pills) */
+.st-key-nav [data-testid="stButtonGroup"] {flex-wrap: wrap; gap: .45rem;}
+.st-key-nav button {background: #fff !important; border: 2px solid var(--ink) !important; border-radius: 6px !important;
+    padding: .5rem 1rem !important; min-height: 0 !important; box-shadow: 0 2px 0 rgba(0,0,0,.12) !important;
+    transition: transform .1s ease, background .12s ease; color: var(--ink) !important;}
+.st-key-nav button p {font-size: 1rem !important; font-weight: 700 !important; color: inherit !important;}
+.st-key-nav button:hover {transform: translateY(-2px); background: #eef5f0 !important;}
+.st-key-nav button[aria-checked="true"], .st-key-nav button[kind="pillsActive"] {background: var(--green) !important;
+    border-color: var(--green) !important; color: #fff !important;}
+.sf-try {font-weight: 800; font-size: 1.15rem; margin: 1.6rem 0 .5rem;}
+[class*="st-key-jump_"] {background: #fff; border: 2px solid var(--ink); border-radius: 8px; padding: 1rem 1.1rem .9rem;
+    box-shadow: 0 3px 0 rgba(0,0,0,.12); transition: transform .12s ease, border-color .12s ease; height: 100%;}
+[class*="st-key-jump_"]:hover {transform: translateY(-3px); border-color: var(--pink);}
+.sf-jump-t {font-weight: 800; font-size: 1.08rem; line-height: 1.25;}
+.sf-jump-b {color: var(--ink2); font-size: .92rem; line-height: 1.4; margin: .35rem 0 .7rem; min-height: 2.6rem;}
+[class*="st-key-btn_"] button {background: var(--pink) !important; border: none !important; color: #fff !important; border-radius: 6px !important;}
+[class*="st-key-btn_"] button p {font-weight: 700 !important; color: #fff !important;}
+[class*="st-key-btn_"] button:hover {background: #e0195a !important;}
+
 /* notes, callouts, cards */
 .sf-note {background: #fffdf7; border: 1px solid var(--line); border-radius: 4px; padding: 1.2rem 1.4rem 1rem; margin: 1rem 0 .4rem;
     line-height: 1.6; font-size: 1.02rem; color: var(--ink); box-shadow: 2px 3px 0 rgba(0,0,0,.05);
@@ -229,10 +248,29 @@ for col, key in zip([c1, c2, c3], ["naive", "matched", "matched + unimpaired"]):
                  f'{SIGN_NOTES[key]}</div></div></div>', unsafe_allow_html=True)
 
 
-st.markdown('<div style="height:1.2rem"></div>', unsafe_allow_html=True)
-tab_objs = st.tabs(["Overview", "Crash map", "Proving it", "Safety gaps", "Safety case", "Robustness", "Notes"])
+keys = ["naive", "matched", "matched + unimpaired"]
 
-with tab_objs[0]:
+# ---------------------------------------------------------------- navigation (shareable: ?section=crash-map)
+SECTIONS = ["Overview", "Crash map", "Proving it", "Safety gaps", "Safety case", "Robustness", "Notes"]
+SLUG = {sname: sname.lower().replace(" ", "-") for sname in SECTIONS}
+if "nav" not in st.session_state:
+    _qp = st.query_params.get("section", "overview")
+    st.session_state.nav = next((k for k, v in SLUG.items() if v == _qp), "Overview")
+if st.session_state.get("nav") is None:
+    st.session_state.nav = st.session_state.get("_last_nav", "Overview")
+
+
+def jump_to(section_name):
+    st.session_state.nav = section_name
+
+
+st.markdown('<div style="height:1.2rem"></div>', unsafe_allow_html=True)
+nav = st.pills("Sections", SECTIONS, key="nav", label_visibility="collapsed") or "Overview"
+st.session_state._last_nav = nav
+if st.query_params.get("section") != SLUG[nav]:
+    st.query_params["section"] = SLUG[nav]
+
+if nav == "Overview":
     # ---------------------------------------------------------------- why
     st.markdown("""
     <div class="sf-note">
@@ -244,6 +282,16 @@ with tab_objs[0]:
       <div class="sig">Lalithya</div>
     </div>""", unsafe_allow_html=True)
 
+    st.markdown('<div class="sf-try">Try it yourself</div>', unsafe_allow_html=True)
+    j1, j2, j3 = st.columns(3)
+    for col, (target, title, blurb) in zip([j1, j2, j3], [
+            ("Proving it", "How many miles to prove it?", "Drag the sliders and see how long a fleet would need to drive."),
+            ("Crash map", "Where do truck crashes happen?", f"Every 2-mile stretch of {HW}, coloured by crash rate. Hover any dot."),
+            ("Safety case", "What's left to prove?", "The full safety argument, with the gaps only Waabi's own data can fill.")]):
+        with col.container(key=f"jump_{SLUG[target]}"):
+            st.markdown(f'<div class="sf-jump-t">{title}</div><div class="sf-jump-b">{blurb}</div>', unsafe_allow_html=True)
+            st.button(f"Open {target}  →", key=f"btn_{SLUG[target]}", on_click=jump_to, args=(target,), width="stretch")
+
     # ---------------------------------------------------------------- the trap
     section(1, "Which human benchmark to compare against")
     gap = bias.loc[S_KEY if outcome == "serious or fatal" else A_KEY]
@@ -253,7 +301,6 @@ with tab_objs[0]:
         f"(95% interval {gap['gap_ci_low_pct']:.0f}-{gap['gap_ci_high_pct']:.0f}%). "
         f"Waabi's stated bar, *\"at least as safe as a licensed and unimpaired human driver\"* in the same "
         f"operating domain, is the pink sign above.")
-    keys = ["naive", "matched", "matched + unimpaired"]
     st.caption("Matched benchmark: crashes on rural road segments ÷ truck-miles on those segments, times the daylight share "
                "of rural crash risk. Unimpaired: crashes where the truck driver was impaired (alcohol, drugs, fatigue, "
                "medication, illness) removed.")
@@ -264,7 +311,7 @@ with tab_objs[0]:
             unsafe_allow_html=True)
 
 
-with tab_objs[1]:
+if nav == "Crash map":
     # ---------------------------------------------------------------- map
     section(2, "Crash rates along the road")
     view = st.radio("Show", ["Empirical Bayes estimate", "raw crash rate"], horizontal=True,
@@ -303,7 +350,7 @@ with tab_objs[1]:
                f"cut the average error from {raw_e:.2f} to {eb_e:.2f} crashes per stretch ({(1 - eb_e / raw_e):.0%} lower).")
 
 
-with tab_objs[2]:
+if nav == "Proving it":
     # ---------------------------------------------------------------- proving it
     section(3, "Miles needed to prove it")
     l, r = st.columns([1, 2], gap="large")
@@ -420,7 +467,7 @@ with tab_objs[2]:
              "in both, the other vehicle was changing position. NHTSA doesn't assign fault, and neither does this analysis.")
 
 
-with tab_objs[3]:
+if nav == "Safety gaps":
     # ---------------------------------------------------------------- severity model
     section(7, "What makes a crash serious")
     sm = D["severity_metrics"].set_index("model")
@@ -489,7 +536,7 @@ with tab_objs[3]:
                "independent when splitting truck-miles. A simulation test plan would weight scenarios by this rate.")
 
 
-with tab_objs[4]:
+if nav == "Safety case":
     # ---------------------------------------------------------------- safety case
     section(9, "How this plugs into a readiness decision")
     st.write("Safety teams argue that a system is ready with a tree of claims backed by evidence. This uses Goal "
@@ -504,7 +551,7 @@ with tab_objs[4]:
              "fleet data comes in, so the bar can't move after the results. The open pieces are the ones that matter most "
              "and need real AV data, which is why the target checker and scenario ranking are built to take it.")
 
-with tab_objs[5]:
+if nav == "Robustness":
     # ---------------------------------------------------------------- sensitivity
     section(10, "Sensitivity to assumptions")
     s = D["sensitivity"]
@@ -564,7 +611,7 @@ with tab_objs[5]:
                    "benchmark overstates human risk on both. The night effect is smaller on I-10 (2.1x vs 3.0x).")
 
 
-with tab_objs[6]:
+if nav == "Notes":
     # ---------------------------------------------------------------- notes
     section(12, "Notes from building it")
     st.markdown("""
