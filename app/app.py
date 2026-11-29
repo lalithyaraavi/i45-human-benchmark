@@ -17,6 +17,7 @@ OUT = ROOT / "outputs"
 sys.path.insert(0, str(ROOT / "src"))
 from day4_proof import miles_to_prove, prob_safer, zero_event_miles  # noqa: E402
 from target_check import check as target_check  # noqa: E402
+import safety_case  # noqa: E402
 
 # palette: neutral ink + one accent, in the spirit of waabi.ai (warm greys, near-black, hot pink)
 BLUE, ORANGE = "#2b2827", "#ff2c6b"          # names kept from the first version: BLUE = neutral, ORANGE = accent
@@ -84,7 +85,7 @@ h3 {font-size: 1.25rem !important; font-weight: 700 !important;}
     box-shadow: none !important; background: transparent !important; overflow: visible !important;}
 .stTabs [role="tablist"]::after, .stTabs [role="tablist"]::before, .stTabs [role="tab"]::after, .stTabs [role="tab"]::before,
 .stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"], .stTabs .react-aria-SelectionIndicator {display: none !important;}
-.stTabs [role="tab"] {background: #fff !important; border-radius: 6px !important; padding: .6rem 1.1rem !important;
+.stTabs [role="tab"] {background: #fff !important; border-radius: 6px !important; padding: .55rem 1rem !important;
     height: auto !important; border: 2px solid var(--ink) !important; color: var(--ink) !important; box-shadow: 0 2px 0 rgba(0,0,0,.08) !important;
     margin: 0 !important; transition: background .12s ease;}
 .stTabs [role="tab"] p {font-size: 1rem !important; font-weight: 700 !important; color: inherit !important;}
@@ -229,7 +230,7 @@ for col, key in zip([c1, c2, c3], ["naive", "matched", "matched + unimpaired"]):
 
 
 st.markdown('<div style="height:1.2rem"></div>', unsafe_allow_html=True)
-tab_objs = st.tabs(["Overview", "Crash map", "Proving safety", "Safety gaps", "Robustness", "Notes & methods"])
+tab_objs = st.tabs(["Overview", "Crash map", "Proving it", "Safety gaps", "Safety case", "Robustness", "Notes"])
 
 with tab_objs[0]:
     # ---------------------------------------------------------------- why
@@ -489,8 +490,23 @@ with tab_objs[3]:
 
 
 with tab_objs[4]:
+    # ---------------------------------------------------------------- safety case
+    section(9, "How this plugs into a readiness decision")
+    st.write("Safety teams argue that a system is ready with a tree of claims backed by evidence. This uses Goal "
+             "Structuring Notation (GSN), the format UL 4600 safety cases are often written in, with the claim from "
+             "Waabi's safety self-assessment at the top, broken into three parts: the benchmark, the AV's evidence against it, and scenario coverage. Solid boxes are backed by evidence from ShadowFleet; pink "
+             "dashed boxes need data only Waabi has: its fleet's driverless miles and its simulation results.")
+    _sc = safety_case.evidence(OUT_C, hw_name)
+    st.graphviz_chart(safety_case.dot(_sc), width="stretch")
+    st.caption("Boxes = claims · green ovals = evidence from this project · "
+               "rounded = context and assumptions · dashed = not fully supported yet. Numbers update with the highway switch.")
+    st.write("What I take from it: the benchmark side (G2) is in good shape, and the test for G3 can be fixed before any "
+             "fleet data comes in, so the bar can't move after the results. The open pieces are the ones that matter most "
+             "and need real AV data, which is why the target checker and scenario ranking are built to take it.")
+
+with tab_objs[5]:
     # ---------------------------------------------------------------- sensitivity
-    section(9, "Sensitivity to assumptions")
+    section(10, "Sensitivity to assumptions")
     s = D["sensitivity"]
     s = s[s["outcome"] == outcome].copy()
     s["span"] = s["high"] - s["low"]
@@ -520,7 +536,7 @@ with tab_objs[4]:
     # ---------------------------------------------------------------- second corridor
     cmp_path = OUT / "corridor_comparison.csv"
     if cmp_path.exists():
-        section(10, "Same analysis on I-10")
+        section(11, "Same analysis on I-10")
         cmp = pd.read_csv(cmp_path).set_index("metric")
         rows = {
             "truck-involved crashes (2016-2025)": ("truck-involved crashes, main lanes (2016-2025)", "{:,.0f}"),
@@ -548,9 +564,9 @@ with tab_objs[4]:
                    "benchmark overstates human risk on both. The night effect is smaller on I-10 (2.1x vs 3.0x).")
 
 
-with tab_objs[5]:
+with tab_objs[6]:
     # ---------------------------------------------------------------- notes
-    section(11, "Notes from building it")
+    section(12, "Notes from building it")
     st.markdown("""
 **What went wrong along the way**
 - My first day/night split came from crash data alone, and it flattened the rural vs urban gap (0.76 vs 0.84 crashes
