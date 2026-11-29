@@ -1,0 +1,45 @@
+digraph G {
+  graph [rankdir=LR, bgcolor="transparent", nodesep=0.15, ranksep=0.3, pad=0.2];
+  node [fontname="Overpass, Helvetica, Arial", fontsize=12, fontcolor="#1d1c1a", margin="0.14,0.08"];
+  edge [color="#6b665f", arrowsize=0.7];
+  G1 [label="G1  The AV is at least as safe\nas a licensed, unimpaired\nhuman truck driver in the\nI-10 daylight, rural ODD", shape=box, style="filled", fillcolor="white", color="#ff2c6b", penwidth=2.4];
+  C1 [label="C1  ODD: daylight, rural\nmain lanes (illustrative,\nnot Waabi's actual ODD)", shape=box, style="rounded,filled", fillcolor="#f5f2ea", color="#b8b2a6", penwidth=1, fontcolor="#5f5b55"];
+  C2 [label="C2  Bar from Waabi's VSSA;\nserious/fatal crashes", shape=box, style="rounded,filled", fillcolor="#f5f2ea", color="#b8b2a6", penwidth=1, fontcolor="#5f5b55"];
+  G2 [label="G2  The human benchmark\nis 1.70 serious crashes\nper 100M truck-miles", shape=box, style="filled", fillcolor="white", color="#1d1c1a", penwidth=1.6];
+  G3 [label="G3  The AV's crash record\nclears that benchmark\n(partly supported)", shape=box, style="filled,dashed", fillcolor="white", color="#1d1c1a", penwidth=1.6];
+  G4 [label="G4  The riskiest scenarios are\ncovered in simulation\n(partly supported)", shape=box, style="filled,dashed", fillcolor="white", color="#1d1c1a", penwidth=1.6];
+  G21 [label="G2.1  Crash and mileage\ndata are correct", shape=box, style="filled", fillcolor="white", color="#1d1c1a", penwidth=1.6];
+  G22 [label="G2.2  It matches the ODD\nand driver population", shape=box, style="filled", fillcolor="white", color="#1d1c1a", penwidth=1.6];
+  G23 [label="G2.3  The benchmark is robust", shape=box, style="filled", fillcolor="white", color="#1d1c1a", penwidth=1.6];
+  A1 [label="A1  Truck share held at\none year; national\nunderreporting rates", shape=box, style="rounded,filled,dashed", fillcolor="#f5f2ea", color="#b8b2a6", penwidth=1, fontcolor="#5f5b55"];
+  E1 [label="E1  11,250 crashes,\n13.6B truck-miles;\nSQL = Python", shape=ellipse, style="filled", fillcolor="#e7f1ea", color="#1e6b41", penwidth=1.4, margin="0.04,0.04"];
+  E2 [label="E2  Daylight share:\nmeasured 70%,\nestimated 69%", shape=ellipse, style="filled", fillcolor="#e7f1ea", color="#1e6b41", penwidth=1.4, margin="0.04,0.04"];
+  E3 [label="E3  I-45 gives 1.79\n(this road: 1.80);\nassumptions: 1.44-2.25\n(naive 3.18)", shape=ellipse, style="filled", fillcolor="#e7f1ea", color="#1e6b41", penwidth=1.4, margin="0.04,0.04"];
+  G31 [label="G3.1  The pass/fail test is\nset before the data", shape=box, style="filled", fillcolor="white", color="#1d1c1a", penwidth=1.6];
+  G32 [label="G3.2  Waabi's fleet\nrecord passes it\n(to be developed)", shape=box, style="filled,dashed", fillcolor="#fffdf7", color="#ff2c6b", penwidth=1.8];
+  E4 [label="E4  Exact Poisson test:\n8.5B miles for 20%\nsafer; 177M at zero", shape=ellipse, style="filled", fillcolor="#e7f1ea", color="#1e6b41", penwidth=1.4, margin="0.04,0.04"];
+  E5 [label="E5  Target checker,\nready for\nfleet data", shape=ellipse, style="filled", fillcolor="#e7f1ea", color="#1e6b41", penwidth=1.4, margin="0.04,0.04"];
+  G41 [label="G4.1  The riskiest scenarios\nare identified", shape=box, style="filled", fillcolor="white", color="#1d1c1a", penwidth=1.6];
+  G42 [label="G4.2  Simulation shows\nsafe behaviour there\n(to be developed)", shape=box, style="filled,dashed", fillcolor="#fffdf7", color="#ff2c6b", penwidth=1.8];
+  E6 [label="E6  Top 5 scenarios:\n61% of serious;\n#1 rear-end at night", shape=ellipse, style="filled", fillcolor="#e7f1ea", color="#1e6b41", penwidth=1.4, margin="0.04,0.04"];
+  G1 -> C1 [style=dashed, arrowhead=empty];
+  G1 -> C2 [style=dashed, arrowhead=empty];
+  G1 -> G2 [];
+  G1 -> G3 [];
+  G1 -> G4 [];
+  G2 -> G21 [];
+  G2 -> G22 [];
+  G2 -> G23 [];
+  G2 -> A1 [style=dashed, arrowhead=empty];
+  G21 -> E1 [];
+  G22 -> E2 [];
+  G23 -> E3 [];
+  G3 -> G31 [];
+  G3 -> G32 [];
+  G31 -> E4 [];
+  G32 -> E5 [];
+  G4 -> G41 [];
+  G4 -> G42 [];
+  G41 -> E6 [];
+  { rank=same; G1; C1; C2; }
+}

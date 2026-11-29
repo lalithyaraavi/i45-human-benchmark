@@ -31,6 +31,7 @@ STEPS = [
     ("src/scenarios.py", lambda: True, ""),
     ("src/run_sql.py", lambda: True, ""),
     ("src/compare_corridors.py", lambda: True, ""),
+    ("src/safety_case.py", lambda: True, ""),
 ]
 
 

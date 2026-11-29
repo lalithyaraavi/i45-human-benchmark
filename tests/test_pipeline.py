@@ -143,3 +143,11 @@ def test_sql_matches_pandas():
     import run_sql
     checks = run_sql.check(run_sql.run_all(run_sql.connect()))
     assert all(ok for _, ok in checks), [c for c, ok in checks if not ok]
+
+
+def test_safety_case_uses_current_numbers():
+    import safety_case
+    e = safety_case.evidence()
+    d = safety_case.dot(e)
+    assert f"{e['bar']:.2f}" in d and "to be developed" in d
+    assert d.count("->") == 19
