@@ -32,7 +32,7 @@ Built from 10 years of public Texas crash records (13,059 crashes involving a co
 8. **It holds on a second highway.** Rerun with the same code on I-10 Houston-San Antonio (11,250 crashes, 13.6B truck-miles), the matched serious/fatal benchmark is 1.80 vs 1.79 per 100M on I-45, and the naive benchmark overstates human risk by 77% (95% interval 41-128%). Details in [corridor_i10_notes.md](corridor_i10_notes.md).
 9. **Simulate night rear-ends first.** Ranked by serious crashes per truck-mile driven in each condition, rear-end crashes at night come first on both highways (3.1 per 100M on I-45, 2.5 on I-10) and are about a fifth of all serious crashes. Between midnight and 2 am, 23% of rear-end truck crashes on I-45 are serious, vs 7% for rear-ends overall.
 
-The app also has a **target checker**: enter an AV fleet's miles and crashes and it says whether the record clears the matched human bar at 95% confidence, and how many more miles it needs if not. How this builds on RAND's and Waymo's published work: [RELATED_WORK.md](RELATED_WORK.md).
+The app also has a **safety-case tab**: a Goal Structuring Notation tree with Waabi's "at least as safe as a licensed and unimpaired human driver" claim at the top, ShadowFleet's results as the evidence, and the parts that need Waabi's own fleet and simulation data marked as open. And a **target checker**: enter an AV fleet's miles and crashes and it says whether the record clears the matched human bar at 95% confidence, and how many more miles it needs if not. How this builds on RAND's and Waymo's published work: [RELATED_WORK.md](RELATED_WORK.md).
 
 Every method is explained in plain English with a worked example in [EXPLAINER.md](EXPLAINER.md).
 
@@ -48,7 +48,7 @@ python3 -m streamlit run app/app.py
 ```
 pip install -r requirements.txt pytest
 python3 run_all.py      # whole pipeline, ~30 s (roadway fetch skipped if the file exists)
-python3 -m pytest -q    # 15 checks: counts, rates, math, models, SQL vs pandas, second corridor
+python3 -m pytest -q    # 16 checks: counts, rates, math, models, SQL vs pandas, second corridor
 
 CORRIDOR=i10 python3 run_all.py   # same pipeline on I-10 Houston-San Antonio -> outputs/i10
 ```
@@ -70,6 +70,7 @@ Tests run on every push (GitHub Actions). Pipeline steps, in order:
 | `src/model_severity.py` | serious/fatal crash model, time split, calibration, feature importance |
 | `src/scenarios.py` | crash type x light x surface, ranked by serious crashes per truck-mile in that condition |
 | `src/run_sql.py` | runs `sql/*.sql` with DuckDB and checks every number against the pandas results |
+| `src/safety_case.py` | safety-case argument (GSN) built from the current numbers -> outputs/safety_case.dot |
 | `src/compare_corridors.py` | I-45 vs I-10 side by side -> outputs/corridor_comparison.csv |
 | `src/target_check.py` | (library + CLI) checks an AV fleet's crash record against a human target |
 

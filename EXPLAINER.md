@@ -2,7 +2,7 @@
 
 Each method in plain English: what it is, a worked example with numbers from this data, and the questions it usually raises.
 
-Contents: [1. Crash rate benchmark](#1-crash-rate-benchmark) · [2. Underreporting](#2-underreporting-correction) · [3. Quasi-induced exposure](#3-quasi-induced-exposure-qie) · [4. Unimpaired benchmark](#4-unimpaired-benchmark) · [5. Naive vs matched](#5-naive-vs-matched-benchmark-the-bias-finding) · [6. Miles to prove](#6-miles-to-prove) · [7. Confidence curves](#7-confidence-curves) · [8. Measured exposure](#8-measured-exposure-check) · [9. Empirical Bayes hotspots](#9-empirical-bayes-hotspots) · [10. Severity model](#10-crash-severity-model) · [11. Sensitivity](#11-sensitivity-analysis) · [12. Second corridor](#12-second-corridor-i-10) · [13. Target checker](#13-target-checker) · [14. What to simulate first](#14-what-to-simulate-first) · [15. SQL](#15-sql-versions)
+Contents: [1. Crash rate benchmark](#1-crash-rate-benchmark) · [2. Underreporting](#2-underreporting-correction) · [3. Quasi-induced exposure](#3-quasi-induced-exposure-qie) · [4. Unimpaired benchmark](#4-unimpaired-benchmark) · [5. Naive vs matched](#5-naive-vs-matched-benchmark-the-bias-finding) · [6. Miles to prove](#6-miles-to-prove) · [7. Confidence curves](#7-confidence-curves) · [8. Measured exposure](#8-measured-exposure-check) · [9. Empirical Bayes hotspots](#9-empirical-bayes-hotspots) · [10. Severity model](#10-crash-severity-model) · [11. Sensitivity](#11-sensitivity-analysis) · [12. Second corridor](#12-second-corridor-i-10) · [13. Target checker](#13-target-checker) · [14. What to simulate first](#14-what-to-simulate-first) · [15. SQL](#15-sql-versions) · [16. Safety case](#16-safety-case)
 
 ---
 
@@ -178,3 +178,17 @@ For all crashes the gain is smaller (error 9.46 vs 9.99) because counts are larg
 **Common questions**
 - *Why DuckDB?* It runs SQL directly on CSV files with no database server, so the queries run anywhere the pipeline does.
 - *Why both SQL and pandas?* Two independent implementations catching each other's mistakes, and SQL is what most safety data teams query with.
+
+## 16. Safety case
+
+**In plain English.** A safety case is the argument a company makes that a system is ready: a top claim, broken into smaller claims, each backed by evidence. Goal Structuring Notation (GSN) draws it as a tree, and it's the format UL 4600 safety cases are often written in. This one puts Waabi's own claim at the top and ShadowFleet's results underneath as evidence.
+
+**Worked example.** Top claim (G1): the AV is at least as safe as a licensed, unimpaired human truck driver in the I-45 daylight, rural ODD. It splits three ways:
+- **G2, the benchmark is 1.68 per 100M:** backed by the crash and mileage counts (E1), the measured vs estimated daylight share, 70% vs 66% (E2), and the I-10 rerun plus sensitivity (E3). Fully supported.
+- **G3, the AV's record clears it:** the test is fixed in advance (E4: exact Poisson, 8.5B miles for 20% safer, 178M at zero crashes), but the fleet data itself (G3.2) is open.
+- **G4, the riskiest scenarios are covered:** the ranking identifies them (E6), but simulation results (G4.2) are open.
+
+**Common questions**
+- *Why show the gaps?* A safety case that claims everything is supported isn't credible. Marking G3.2 and G4.2 as open shows exactly which data would close the argument.
+- *Why fix the test before the data?* So the bar can't be moved after the results come in. The miles-to-prove numbers set it in advance.
+- *What's missing compared to a real one?* Hazard analysis, system-level claims (perception, planning, hardware), and operational processes. This covers only the statistical "as safe as a human" part.
