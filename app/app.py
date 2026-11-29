@@ -696,8 +696,7 @@ if nav == "Notes":
     """)
 
 st.markdown('<div style="margin-top:2.4rem"></div>', unsafe_allow_html=True)
-st.markdown("Thanks for reading! Questions, corrections or ideas are very welcome: "
-            "[LinkedIn](https://linkedin.com/in/lalithyaraavi) or [GitHub](https://github.com/lalithyaraavi/shadowfleet). "
-            "<span class='sf-sig-inline'>Lalithya</span>", unsafe_allow_html=True)
+st.markdown("Questions, corrections or ideas are welcome: "
+            "[LinkedIn](https://linkedin.com/in/lalithyaraavi) or [GitHub](https://github.com/lalithyaraavi/shadowfleet).")
 st.caption("Independent analysis using public data. Not affiliated with Waabi or TxDOT. Any conclusions are my own and "
            "not those of the State of Texas or TxDOT.")
