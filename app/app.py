@@ -37,8 +37,10 @@ h2 {font-size: 2.1rem !important; margin-top: .2rem !important;}
 h3 {font-size: 1.35rem !important;}
 .sf-hero {background: #191818; color: #fff; border-radius: 1.2rem; padding: 2.6rem 2.8rem 2.2rem; margin-bottom: 1.2rem;}
 .sf-name {color: #ff2c6b; font-size: 1rem; font-weight: 600;}
-.sf-note {background: #fff; border-radius: .8rem; padding: 1.3rem 1.5rem; margin: 1rem 0 .4rem; max-width: 46rem;
-    border-left: 4px solid #ff2c6b; line-height: 1.6;}
+.sf-note {background: #fff; border-radius: .8rem; padding: 1.3rem 1.5rem; margin: 1rem 0 .4rem;
+    border-left: 4px solid #ff2c6b; line-height: 1.6; font-size: 1rem; color: #191818;}
+.sf-note, .sf-callout, .sf-hero, .sf-tile, .sf-lede, .sf-meta, .sf-by, .sf-disc, .hero-sub {font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;}
+.sf-callout {font-size: 1rem; line-height: 1.6;}
 .sf-note h4 {font-family: 'Fraunces', Georgia, serif; font-weight: 400; font-size: 1.25rem; margin: 0 0 .4rem; padding: 0;}
 .sf-note .sig {font-family: 'Fraunces', Georgia, serif; font-style: italic; color: #ff2c6b; font-size: 1.15rem; margin-top: .3rem;}
 .sf-title {font-family: 'Fraunces', Georgia, serif; font-size: 3.1rem; line-height: 1.05; font-weight: 400; margin: .6rem 0 .9rem; color: #fff;}
