@@ -23,84 +23,114 @@ BLUE, ORANGE = "#2b2827", "#ff2c6b"          # names kept from the first version
 INK, INK2, GRID = "#191818", "#6b6663", "#ebe8e4"
 MUTED = "#7a7572"
 SEQ = ["#f9b6c9", "#f590ad", "#f06690", "#e83e74", "#cc2459", "#a01744", "#6e0d2f"]
-FONT = "Inter, 'Helvetica Neue', Arial, sans-serif"
+FONT = "Overpass, 'Helvetica Neue', Arial, sans-serif"
 
 st.set_page_config(page_title="ShadowFleet", layout="wide")
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600&display=swap');
-html, body, [class*="css"], .stMarkdown, .stText, p, li, label, input, button {font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;}
-.stApp {background: #e8e6e3;}
-.block-container {max-width: 1120px; padding-top: 3.6rem; padding-bottom: 4rem;}
-h1, h2, h3 {font-family: 'Fraunces', Georgia, serif !important; font-weight: 400 !important; letter-spacing: -0.01em; color: #191818;}
-h2 {font-size: 2.1rem !important; margin-top: .2rem !important;}
-h3 {font-size: 1.35rem !important;}
-.sf-hero {background: #191818; color: #fff; border-radius: 1.2rem; padding: 2.6rem 2.8rem 2.2rem; margin-bottom: 1.2rem;}
-.sf-name {color: #ff2c6b; font-size: 1rem; font-weight: 600;}
-.sf-note {background: #fff; border-radius: .8rem; padding: 1.3rem 1.5rem; margin: 1rem 0 .4rem;
-    border-left: 4px solid #ff2c6b; line-height: 1.6; font-size: 1rem; color: #191818;}
-.sf-note, .sf-callout, .sf-hero, .sf-tile, .sf-lede, .sf-meta, .sf-by, .sf-disc, .hero-sub {font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;}
-.sf-callout {font-size: 1rem; line-height: 1.6;}
-.sf-note h4 {font-family: 'Fraunces', Georgia, serif; font-weight: 400; font-size: 1.25rem; margin: 0 0 .4rem; padding: 0;}
-.sf-note .sig {font-family: 'Fraunces', Georgia, serif; font-style: italic; color: #ff2c6b; font-size: 1.15rem; margin-top: .3rem;}
-.sf-title {font-family: 'Fraunces', Georgia, serif; font-size: 3.1rem; line-height: 1.05; font-weight: 400; margin: .6rem 0 .9rem; color: #fff;}
-.sf-lede {color: rgba(255,255,255,.72); font-size: 1.08rem; max-width: 46rem; line-height: 1.5;}
-.sf-meta {color: rgba(255,255,255,.5); font-size: .82rem; margin-top: 1.4rem; border-top: 1px solid rgba(255,255,255,.14); padding-top: .9rem;}
-.sf-meta b {color: rgba(255,255,255,.85); font-weight: 500;}
-.sf-by {display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .6rem;
-    margin-top: .9rem; color: rgba(255,255,255,.8); font-size: .9rem;}
-.sf-by b {color: #fff; font-weight: 600;}
-.sf-for {display: inline-block; background: #ff2c6b; color: #fff; border-radius: 999px; padding: .22rem .7rem;
-    font-size: .8rem; font-weight: 600; margin-right: .45rem;}
-.sf-links {color: rgba(255,255,255,.5);}
-.sf-links a {color: #fff !important; text-decoration: underline; text-decoration-color: rgba(255,44,107,.7);
-    text-underline-offset: 3px; font-size: .88rem;}
-.sf-links a:hover {color: #ff2c6b !important;}
-.sf-disc {color: rgba(255,255,255,.42); font-size: .76rem; margin-top: .7rem;}
-.sf-tile {background: #fff; border-radius: 1.2rem; padding: 1.3rem 1.4rem; min-height: 9.6rem; margin: .4rem 0 .6rem;}
-.sf-tile.accent {background: #ff2c6b; color: #fff;}
-.hero {font-family: 'Fraunces', Georgia, serif; font-size: 2.7rem; font-weight: 400; color: #191818; line-height: 1.05;}
-.sf-tile.accent .hero, .sf-tile.accent .hero-sub, .sf-tile.accent .hero-sub b {color: #fff;}
-.hero-sub {color: #6b6663; font-size: .92rem; margin-top: .35rem; line-height: 1.4;}
-.hero-sub b {color: #191818; font-weight: 600;}
-.sf-num {color: #ff2c6b; font-weight: 600; font-size: .8rem; letter-spacing: .12em; margin-top: 2.6rem;}
-.sf-callout {background: #fff; border-left: 4px solid #ff2c6b; border-radius: .6rem; padding: .9rem 1.1rem; color: #191818; margin: .4rem 0 .8rem;}
-[data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] .sf-card-marker) {background: #fff; border: none; border-radius: 1.2rem;}
-[data-testid="stPlotlyChart"] {background: #fff; border-radius: 1.2rem; padding: .6rem .4rem;}
-[data-testid="stExpander"] details {background: #fff; border-radius: 1.2rem; border: none;}
-[data-testid="stDataFrame"] {background: #fff; border-radius: .8rem;}
-div[data-baseweb="select"] > div, [data-testid="stNumberInput"] input {background: #fff;}
-[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {color: #5c5856 !important; opacity: 1 !important;}
-a {color: #ff2c6b;}
-.stMarkdown a, [data-testid="stMarkdownContainer"] a {color: #d81b57 !important; text-underline-offset: 3px;}
-.sf-gap {height: 1.4rem;}
-[class*="st-key-card"] {background: #fff; border-radius: 1.2rem; padding: 1.3rem 1.5rem 1.1rem;}
-[class*="st-key-card"] [data-testid="stAlert"] {margin-bottom: .4rem;}
-.sf-grid {display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; margin: .6rem 0 .4rem;}
-.sf-kf {background: #fff; border-radius: 1rem; padding: 1rem 1.1rem;}
-.sf-kf-n {font-family: 'Fraunces', Georgia, serif; font-size: 2rem; line-height: 1.1; color: #ff2c6b;}
-.sf-kf-t {color: #5c5856; font-size: .86rem; line-height: 1.35; margin-top: .3rem;}
-@media (max-width: 800px) {.sf-grid {grid-template-columns: repeat(2, 1fr);}}
-.sf-tabs-label {color: #191818; font-weight: 600; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; margin: 1.6rem 0 .5rem;}
-.sf-tabs-label span {color: #6b6663; font-weight: 400; letter-spacing: 0; text-transform: none; font-size: .9rem; margin-left: .5rem;}
-.stTabs [role="tablist"] {flex-wrap: wrap !important; gap: .5rem !important; border-bottom: none !important;
+@import url('https://fonts.googleapis.com/css2?family=Overpass:wght@400;500;600;700;800&family=Overpass+Mono:wght@400;600&family=Caveat:wght@600&display=swap');
+:root {--paper: #f5f2ea; --ink: #1d1c1a; --ink2: #5f5b55; --line: #d9d3c4; --pink: #ff2c6b; --green: #1e6b41;
+       --shield-blue: #1d4f9a; --shield-red: #c8102e; --asphalt: #2c2b29; --lane: #f2b705;}
+html, body, [class*="css"], .stMarkdown, .stText, p, li, label, input, button, .sf-note, .sf-callout, .sf-top,
+.sf-sign, .hero-sub {font-family: 'Overpass', 'Helvetica Neue', Arial, sans-serif;}
+.stApp {background-color: var(--paper);
+    background-image: radial-gradient(#d8d1bf 1px, transparent 1.2px); background-size: 22px 22px;}
+.block-container {max-width: 1100px; padding-top: 3rem; padding-bottom: 4rem;}
+h1, h2, h3 {font-family: 'Overpass', 'Helvetica Neue', Arial, sans-serif !important; font-weight: 800 !important;
+    letter-spacing: -0.015em; color: var(--ink);}
+h2 {font-size: 1.85rem !important; margin-top: 0 !important; padding-top: .2rem !important;}
+h3 {font-size: 1.25rem !important; font-weight: 700 !important;}
+
+/* header */
+.sf-top {display: flex; gap: 1.4rem; align-items: flex-start;}
+.sf-top svg {flex: 0 0 auto; margin-top: .3rem; filter: drop-shadow(0 2px 0 rgba(0,0,0,.12));}
+.sf-name {font-family: 'Overpass Mono', monospace; font-size: .85rem; color: var(--ink2); letter-spacing: .02em;}
+.sf-name b {color: var(--ink); font-family: 'Overpass', sans-serif; font-weight: 800; font-size: 1rem; letter-spacing: 0;}
+.sf-title {font-size: 2.9rem; line-height: 1.05; font-weight: 800; color: var(--ink); margin: .35rem 0 .7rem; letter-spacing: -0.02em;}
+.sf-lede {color: var(--ink2); font-size: 1.12rem; max-width: 44rem; line-height: 1.55;}
+.sf-road {height: 22px; background: var(--asphalt); border-radius: 3px; margin: 1.5rem 0 .9rem; position: relative; overflow: hidden;}
+.sf-road::after {content: ""; position: absolute; left: 0; right: 0; top: 10px; height: 3px;
+    background: repeating-linear-gradient(90deg, var(--lane) 0 34px, transparent 34px 60px);}
+.sf-meta {font-family: 'Overpass Mono', monospace; color: var(--ink2); font-size: .82rem;}
+.sf-meta b {color: var(--ink); font-weight: 600;}
+.sf-by {display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin-top: .45rem; font-size: .95rem; color: var(--ink);}
+.sf-by b {font-weight: 700;}
+.sf-links a {color: var(--ink) !important; font-weight: 600; text-decoration: underline; text-decoration-color: var(--pink);
+    text-decoration-thickness: 2px; text-underline-offset: 3px;}
+.sf-disc {color: var(--ink2); font-size: .78rem; margin: .35rem 0 1.3rem;}
+
+/* benchmark signs */
+.sf-sign {background: #fff; border-radius: 12px; padding: .5rem; margin: .5rem 0 .4rem; box-shadow: 0 2px 0 rgba(0,0,0,.08);}
+.sf-sign-in {border: 3px solid var(--ink); border-radius: 8px; padding: .8rem 1rem .9rem; text-align: center; min-height: 9.2rem;}
+.sf-sign-label {font-weight: 800; font-size: .95rem; letter-spacing: .04em; text-transform: uppercase; line-height: 1.15;}
+.sf-sign-num {font-weight: 800; font-size: 3rem; line-height: 1.05; margin: .2rem 0 .1rem; letter-spacing: -0.02em;}
+.sf-sign-unit {font-size: .78rem; color: var(--ink2); line-height: 1.3;}
+.sf-sign.waabi .sf-sign-in {border-color: var(--pink);}
+.sf-sign.waabi .sf-sign-num, .sf-sign.waabi .sf-sign-label {color: var(--pink);}
+
+.hero {font-weight: 800; font-size: 2.5rem; line-height: 1.05; color: var(--ink); letter-spacing: -0.02em; margin-top: .3rem;}
+.hero-sub {color: var(--ink2); font-size: .95rem; margin: .25rem 0 .9rem; line-height: 1.45;}
+.hero-sub b {color: var(--ink); font-weight: 700;}
+/* mile markers for sections */
+.sf-gap {height: 2rem;}
+.sf-mile {display: inline-flex; flex-direction: column; align-items: center; background: var(--green); color: #fff;
+    border: 2px solid #fff; outline: 2px solid var(--green); border-radius: 5px; padding: .15rem .45rem .2rem; margin-bottom: .5rem;
+    line-height: 1;}
+.sf-mile span {font-size: .55rem; font-weight: 700; letter-spacing: .12em;}
+.sf-mile b {font-size: 1.15rem; font-weight: 800;}
+
+/* tabs: green guide-sign style */
+.stTabs [role="tablist"] {flex-wrap: wrap !important; gap: .45rem !important; border-bottom: none !important;
     box-shadow: none !important; background: transparent !important; overflow: visible !important;}
 .stTabs [role="tablist"]::after, .stTabs [role="tablist"]::before, .stTabs [role="tab"]::after, .stTabs [role="tab"]::before,
 .stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"], .stTabs .react-aria-SelectionIndicator {display: none !important;}
-.stTabs [role="tab"] {background: #fff !important; border-radius: .6rem !important; padding: .7rem 1.25rem !important;
-    height: auto !important; border: 1px solid #d6d3cf !important; color: #191818 !important; transition: all .15s ease;
-    box-shadow: none !important; margin: 0 !important;}
-.stTabs [role="tab"] p {font-size: 1rem !important; font-weight: 600 !important; color: inherit !important;}
-.stTabs [role="tab"]:hover {border-color: #ff2c6b !important; color: #ff2c6b !important;}
-.stTabs [role="tab"][aria-selected="true"] {background: #191818 !important; color: #fff !important; border-color: #191818 !important;}
-.stTabs [role="tabpanel"] {padding-top: .6rem;}
+.stTabs [role="tab"] {background: #fff !important; border-radius: 6px !important; padding: .6rem 1.1rem !important;
+    height: auto !important; border: 2px solid var(--ink) !important; color: var(--ink) !important; box-shadow: 0 2px 0 rgba(0,0,0,.08) !important;
+    margin: 0 !important; transition: background .12s ease;}
+.stTabs [role="tab"] p {font-size: 1rem !important; font-weight: 700 !important; color: inherit !important;}
+.stTabs [role="tab"]:hover {background: #eef5f0 !important;}
+.stTabs [role="tab"][aria-selected="true"] {background: var(--green) !important; color: #fff !important; border-color: var(--green) !important;}
+.stTabs [role="tabpanel"] {padding-top: .4rem;}
+
+/* notes, callouts, cards */
+.sf-note {background: #fffdf7; border: 1px solid var(--line); border-radius: 4px; padding: 1.2rem 1.4rem 1rem; margin: 1rem 0 .4rem;
+    line-height: 1.6; font-size: 1.02rem; color: var(--ink); box-shadow: 2px 3px 0 rgba(0,0,0,.05);
+    background-image: repeating-linear-gradient(transparent 0 calc(1.6em - 1px), #f1ebdc calc(1.6em - 1px) 1.6em);
+    background-position: 0 3.1rem;}
+.sf-note h4 {font-family: 'Overpass', sans-serif; font-weight: 800; font-size: 1.15rem; margin: 0 0 .5rem; padding: 0;}
+.sf-note .sig {font-family: 'Caveat', cursive; color: var(--pink); font-size: 1.9rem; margin-top: .2rem; line-height: 1;}
+.sf-callout {background: #fff; border-left: 4px solid var(--pink); border-radius: 3px; padding: .85rem 1.1rem; color: var(--ink);
+    margin: .4rem 0 .8rem; font-size: 1rem; line-height: 1.55;}
+[class*="st-key-card"] {background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 1.2rem 1.4rem 1rem;}
+[class*="st-key-card"] [data-testid="stAlert"] {margin-bottom: .4rem;}
+[data-testid="stPlotlyChart"] {background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: .5rem .3rem;}
+[data-testid="stExpander"] details {background: #fff; border-radius: 6px; border: 1px solid var(--line);}
+[data-testid="stDataFrame"] {background: #fff; border-radius: 6px;}
+div[data-baseweb="select"] > div, [data-testid="stNumberInput"] input {background: #fff;}
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {color: #57534d !important; opacity: 1 !important;}
+.stMarkdown a, [data-testid="stMarkdownContainer"] a {color: var(--ink) !important; text-decoration-color: var(--pink) !important;
+    text-decoration-thickness: 2px; text-underline-offset: 3px;}
+.sf-sig-inline {font-family: 'Caveat', cursive; color: var(--pink); font-size: 1.6rem;}
+@media (max-width: 800px) {.sf-title {font-size: 2.2rem;} .sf-top svg {width: 52px; height: 56px;}}
 </style>
 """, unsafe_allow_html=True)
 
 
 def section(num, title):
-    st.markdown('<div class="sf-gap"></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="sf-gap"></div><div class="sf-mile"><span>MILE</span><b>{num}</b></div>', unsafe_allow_html=True)
     st.header(title, anchor=False)
+
+
+def shield(number):
+    return f"""<svg width="72" height="78" viewBox="0 0 100 108" aria-label="Interstate {number}">
+  <defs><clipPath id="sh"><path d="M50 6 C36 12 20 11 9 6 C3 34 8 70 50 102 C92 70 97 34 91 6 C80 11 64 12 50 6Z"/></clipPath></defs>
+  <path d="M50 6 C36 12 20 11 9 6 C3 34 8 70 50 102 C92 70 97 34 91 6 C80 11 64 12 50 6Z" fill="#1d4f9a"/>
+  <rect x="0" y="0" width="100" height="31" fill="#c8102e" clip-path="url(#sh)"/>
+  <rect x="0" y="31" width="100" height="3" fill="#fff" clip-path="url(#sh)"/>
+  <text x="50" y="25" text-anchor="middle" fill="#fff" font-family="Overpass, Arial" font-weight="800" font-size="11" letter-spacing="1">INTERSTATE</text>
+  <text x="50" y="76" text-anchor="middle" fill="#fff" font-family="Overpass, Arial" font-weight="800" font-size="40">{number}</text>
+  <path d="M50 6 C36 12 20 11 9 6 C3 34 8 70 50 102 C92 70 97 34 91 6 C80 11 64 12 50 6Z" fill="none" stroke="#fff" stroke-width="3"/>
+</svg>"""
 
 
 hero_slot = st.empty()
@@ -164,31 +194,38 @@ def style(fig, h=360):
 # ---------------------------------------------------------------- header
 _sev = D["benchmark_severity"].set_index("group").loc["any crash"]
 hero_slot.markdown(f"""
-<div class="sf-hero">
-  <div class="sf-name">ShadowFleet</div>
-  <div class="sf-title">How safe is a human truck driver on <span style="white-space:nowrap">{HW}?</span></div>
-  <div class="sf-lede">And what would it take for a driverless truck to show it's safer? I wanted an actual number
-  for Waabi's safety bar on a real road, so I built one from public Texas crash records and traffic counts.</div>
-  <div class="sf-meta"><b>{hw_name}</b> · 2016-2025 · <b>{_sev['truck_miles_millions'] / 1000:.1f} billion</b> truck-miles ·
-  <b>{int(_sev['crashes']):,}</b> crashes</div>
-  <div class="sf-by">
-    <div>Made for Waabi's Safety Methodologies team by <b>Lalithya Raavi</b>, Systems Design Engineering at UWaterloo</div>
-    <div class="sf-links"><a href="https://github.com/lalithyaraavi/shadowfleet" target="_blank">GitHub</a> ·
-    <a href="https://linkedin.com/in/lalithyaraavi" target="_blank">LinkedIn</a> ·
-    <a href="https://lalithya-website.vercel.app" target="_blank">Portfolio</a></div>
+<div class="sf-top">
+  {shield(HW.split("-")[1])}
+  <div>
+    <div class="sf-name"><b>ShadowFleet</b> · field notes on human truck crash risk</div>
+    <div class="sf-title">How safe is a human truck driver on <span style="white-space:nowrap">{HW}?</span></div>
+    <div class="sf-lede">And what would it take for a driverless truck to show it's safer? I wanted an actual number
+    for Waabi's safety bar on a real road, so I built one from public Texas crash records and traffic counts.</div>
   </div>
-  <div class="sf-disc">Independent project using public data. Not affiliated with or endorsed by Waabi or TxDOT.</div>
-</div>""", unsafe_allow_html=True)
+</div>
+<div class="sf-road"></div>
+<div class="sf-meta"><b>{hw_name}</b> · 2016-2025 · <b>{_sev['truck_miles_millions'] / 1000:.1f} billion</b> truck-miles ·
+<b>{int(_sev['crashes']):,}</b> crashes</div>
+<div class="sf-by">
+  <div>Made for Waabi's Safety Methodologies team by <b>Lalithya Raavi</b>, Systems Design Engineering at UWaterloo</div>
+  <div class="sf-links"><a href="https://github.com/lalithyaraavi/shadowfleet" target="_blank">GitHub</a> ·
+  <a href="https://linkedin.com/in/lalithyaraavi" target="_blank">LinkedIn</a> ·
+  <a href="https://lalithya-website.vercel.app" target="_blank">Portfolio</a></div>
+</div>
+<div class="sf-disc">Independent project using public data. Not affiliated with or endorsed by Waabi or TxDOT.</div>""", unsafe_allow_html=True)
 
 outcome = ctrl_r.radio("Outcome", ["serious or fatal", "any crash"], horizontal=True,
                        help="Serious or fatal = KABCO K or A. Any crash = every police-reported crash with a commercial vehicle involved.")
 B = BENCH[outcome]
 
 c1, c2, c3 = st.columns(3)
+SIGN_LABELS = {"naive": "All human driving", "matched": "Same conditions", "matched + unimpaired": "Waabi's bar"}
+SIGN_NOTES = {"naive": "everyone on the corridor", "matched": "daylight, rural", "matched + unimpaired": "same conditions, unimpaired drivers"}
 for col, key in zip([c1, c2, c3], ["naive", "matched", "matched + unimpaired"]):
-    accent = " accent" if key == "matched + unimpaired" else ""
-    col.markdown(f'<div class="sf-tile{accent}"><div class="hero">{B[key]:.2f}</div><div class="hero-sub">{outcome} '
-                 f'{B["label"]}<br><b>{BENCH_NAMES[key]}</b></div></div>', unsafe_allow_html=True)
+    cls = " waabi" if key == "matched + unimpaired" else ""
+    col.markdown(f'<div class="sf-sign{cls}"><div class="sf-sign-in"><div class="sf-sign-label">{SIGN_LABELS[key]}</div>'
+                 f'<div class="sf-sign-num">{B[key]:.2f}</div><div class="sf-sign-unit">{outcome} {B["label"]}<br>'
+                 f'{SIGN_NOTES[key]}</div></div></div>', unsafe_allow_html=True)
 
 
 st.markdown('<div style="height:1.2rem"></div>', unsafe_allow_html=True)
@@ -203,7 +240,7 @@ with tab_objs[0]:
       goal is to be "at least as safe as a licensed and unimpaired human driver." I kept wondering what that means as an
       actual number. Safe compared to which drivers, on which roads, at what time of day? So I pulled ten years of Texas
       crash records for Waabi's Dallas to Houston lane and tried to answer it properly.
-      <div class="sig">Lali</div>
+      <div class="sig">Lalithya</div>
     </div>""", unsafe_allow_html=True)
 
     # ---------------------------------------------------------------- the trap
@@ -214,7 +251,7 @@ with tab_objs[0]:
         f"overstates human {outcome} risk by about **{gap['naive_overstates_human_risk_by_pct']:.0f}%** "
         f"(95% interval {gap['gap_ci_low_pct']:.0f}-{gap['gap_ci_high_pct']:.0f}%). "
         f"Waabi's stated bar, *\"at least as safe as a licensed and unimpaired human driver\"* in the same "
-        f"operating domain, is the pink card above.")
+        f"operating domain, is the pink sign above.")
     keys = ["naive", "matched", "matched + unimpaired"]
     st.caption("Matched benchmark: crashes on rural road segments ÷ truck-miles on those segments, times the daylight share "
                "of rural crash risk. Unimpaired: crashes where the truck driver was impaired (alcohol, drugs, fatigue, "
@@ -598,6 +635,6 @@ with tab_objs[5]:
 st.markdown('<div style="margin-top:2.4rem"></div>', unsafe_allow_html=True)
 st.markdown("Thanks for reading! Questions, corrections or ideas are very welcome: "
             "[LinkedIn](https://linkedin.com/in/lalithyaraavi) or [GitHub](https://github.com/lalithyaraavi/shadowfleet). "
-            "*Lali*")
+            "<span class='sf-sig-inline'>Lalithya</span>", unsafe_allow_html=True)
 st.caption("Independent analysis using public data. Not affiliated with Waabi or TxDOT. Any conclusions are my own and "
            "not those of the State of Texas or TxDOT.")
