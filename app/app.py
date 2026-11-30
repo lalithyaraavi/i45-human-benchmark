@@ -56,6 +56,7 @@ h3 {font-size: 1.25rem !important; font-weight: 700 !important;}
 .sf-meta b {color: var(--ink); font-weight: 600;}
 .sf-namerow {display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .4rem 1rem;}
 .sf-links {font-size: .9rem;}
+.sf-dot {margin: 0 .45rem; color: var(--ink2);}
 .sf-author {font-family: inherit;}
 .sf-by {display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin-top: .45rem; font-size: .95rem; color: var(--ink);}
 .sf-by b {font-weight: 700;}
@@ -222,7 +223,7 @@ hero_slot.markdown(f"""
   <div>
     <div class="sf-namerow">
       <div class="sf-name"><b>ShadowFleet</b> · field notes on human truck crash risk · by <b class="sf-author">Lalithya Raavi</b></div>
-      <div class="sf-links"><a href="https://github.com/lalithyaraavi/shadowfleet" target="_blank">GitHub</a>&nbsp;·&nbsp;<a href="https://linkedin.com/in/lalithyaraavi" target="_blank">LinkedIn</a>&nbsp;·&nbsp;<a href="https://lalithya-website.vercel.app" target="_blank">Portfolio</a></div>
+      <div class="sf-links"><a href="https://github.com/lalithyaraavi/shadowfleet" target="_blank">GitHub</a><span class="sf-dot">·</span><a href="https://linkedin.com/in/lalithyaraavi" target="_blank">LinkedIn</a><span class="sf-dot">·</span><a href="https://lalithya-website.vercel.app" target="_blank">Portfolio</a></div>
     </div>
     <div class="sf-title">How safe is a human truck driver on <span style="white-space:nowrap">{HW}?</span></div>
     <div class="sf-lede">And what would it take for a driverless truck to show it's safer? I wanted an actual number
