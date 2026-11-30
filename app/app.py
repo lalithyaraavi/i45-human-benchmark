@@ -54,6 +54,9 @@ h3 {font-size: 1.25rem !important; font-weight: 700 !important;}
     background: repeating-linear-gradient(90deg, var(--lane) 0 34px, transparent 34px 60px);}
 .sf-meta {font-family: 'Overpass Mono', monospace; color: var(--ink2); font-size: .82rem;}
 .sf-meta b {color: var(--ink); font-weight: 600;}
+.sf-namerow {display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .4rem 1rem;}
+.sf-links {font-size: .9rem;}
+.sf-author {font-family: inherit;}
 .sf-by {display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin-top: .45rem; font-size: .95rem; color: var(--ink);}
 .sf-by b {font-weight: 700;}
 .sf-links a {color: var(--ink) !important; font-weight: 600; text-decoration: underline; text-decoration-color: var(--pink);
@@ -217,7 +220,10 @@ hero_slot.markdown(f"""
 <div class="sf-top">
   {shield(HW.split("-")[1])}
   <div>
-    <div class="sf-name"><b>ShadowFleet</b> · field notes on human truck crash risk</div>
+    <div class="sf-namerow">
+      <div class="sf-name"><b>ShadowFleet</b> · field notes on human truck crash risk · by <b class="sf-author">Lalithya Raavi</b></div>
+      <div class="sf-links"><a href="https://github.com/lalithyaraavi/shadowfleet" target="_blank">GitHub</a>&nbsp;·&nbsp;<a href="https://linkedin.com/in/lalithyaraavi" target="_blank">LinkedIn</a>&nbsp;·&nbsp;<a href="https://lalithya-website.vercel.app" target="_blank">Portfolio</a></div>
+    </div>
     <div class="sf-title">How safe is a human truck driver on <span style="white-space:nowrap">{HW}?</span></div>
     <div class="sf-lede">And what would it take for a driverless truck to show it's safer? I wanted an actual number
     for Waabi's safety bar on a real road, so I built one from public Texas crash records and traffic counts.</div>
@@ -226,12 +232,6 @@ hero_slot.markdown(f"""
 <div class="sf-road"></div>
 <div class="sf-meta"><b>{hw_name}</b> · 2016-2025 · <b>{_sev['truck_miles_millions'] / 1000:.1f} billion</b> truck-miles ·
 <b>{int(_sev['crashes']):,}</b> crashes</div>
-<div class="sf-by">
-  <div>Made for Waabi's Safety Methodologies team by <b>Lalithya Raavi</b>, Systems Design Engineering at UWaterloo</div>
-  <div class="sf-links"><a href="https://github.com/lalithyaraavi/shadowfleet" target="_blank">GitHub</a> ·
-  <a href="https://linkedin.com/in/lalithyaraavi" target="_blank">LinkedIn</a> ·
-  <a href="https://lalithya-website.vercel.app" target="_blank">Portfolio</a></div>
-</div>
 <div style="height:1.1rem"></div>""", unsafe_allow_html=True)
 
 outcome = ctrl_r.radio("Outcome", ["serious or fatal", "any crash"], horizontal=True,
