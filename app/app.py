@@ -232,7 +232,7 @@ hero_slot.markdown(f"""
   <a href="https://linkedin.com/in/lalithyaraavi" target="_blank">LinkedIn</a> ·
   <a href="https://lalithya-website.vercel.app" target="_blank">Portfolio</a></div>
 </div>
-""", unsafe_allow_html=True)
+<div style="height:1.1rem"></div>""", unsafe_allow_html=True)
 
 outcome = ctrl_r.radio("Outcome", ["serious or fatal", "any crash"], horizontal=True,
                        help="Serious or fatal = KABCO K or A. Any crash = every police-reported crash with a commercial vehicle involved.")
